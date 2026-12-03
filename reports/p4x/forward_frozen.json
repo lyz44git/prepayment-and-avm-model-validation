@@ -1,0 +1,29 @@
+{
+ "frozen": "2026-12-02",
+ "specification": "docs/loan_book_followup_round3.md, Part E",
+ "volume_origin": "2026-08",
+ "book_at": "2026-09",
+ "scenario": "Fed 2026 baseline",
+ "hazard": "M1",
+ "balance_2026_09": 128403470932.83444,
+ "book_balance_2026_09": 128163769832.83444,
+ "book_balance_2024_09": 113208206361.52084,
+ "size_at_origin": {
+  "express": 112613.7,
+  "preferred": 839714.14,
+  "standard_other": 869943.44
+ },
+ "size_growth_per_year_since_2001": {
+  "express": 0.02739,
+  "preferred": 0.03033,
+  "standard_other": 0.05296
+ },
+ "reproduction": {
+  "E1_dollars_max_rel_diff": 2.220446049250313e-16,
+  "balance_2028_12_E1_rel_diff": 3.552713678800501e-15
+ },
+ "sha256": {
+  "forward_volume.csv": "4d4eaef57993e2fe9b6e65d1194c9e0a3c5085de216be94f050d414623c453aa",
+  "forward_balance.csv": "4485b4f50947bfc46d0beb2d40d745f471ff248125ebec63a88599e7b4bb60a1"
+ }
+}

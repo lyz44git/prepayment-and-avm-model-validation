@@ -251,7 +251,13 @@ def test_review_checks_valuation():
 CITED = [("Shumway", 2001), ("Campbell", 2008), ("Das", 2007), ("Duffie", 2009), ("Demyanyk", 2011), ("Rajan", 2015),
          ("Fuster", 2022), ("Schwartz", 1989), ("Stanton", 1995), ("Deng", 2000), ("Andersen", 2020), ("Berger", 2021),
          ("Avenancio-León", 2022), ("Lucas", 1976), ("Harvey", 2017), ("King", 2001), ("Fonseca", 2024), ("Bailey", 1963),
-         ("Romano", 2019), ("Cameron", 2011), ("MacKinnon", 2025)]
+         ("Romano", 2019), ("Cameron", 2011), ("MacKinnon", 2025),
+         # added with the loan-book study: forecasting, stress tests and allowances, loans and regions to the aggregate
+         ("Glennon", 2005), ("Hand", 2006), ("Clements", 1996), ("Castle", 2015), ("Meese", 1983), ("Atkeson", 2001),
+         ("Welch", 2008), ("Makridakis", 2020), ("Bates", 1969), ("Stock", 2004), ("Smith", 2009), ("Hyndman", 2002),
+         ("Wickramasuriya", 2019), ("Diebold", 1995), ("Harvey", 1997), ("Williams", 1971), ("Chatfield", 1993),
+         ("Croushore", 2001), ("Guerrieri", 2012), ("Covas", 2014), ("Hirtle", 2016), ("Kapinos", 2016), ("Chae", 2018),
+         ("Moulton", 1990), ("Nakamura", 2018), ("Chodorow-Reich", 2020), ("Bachas", 2021)]
 
 
 def test_every_cited_work_is_in_the_reference_list():
@@ -265,6 +271,26 @@ def test_every_cited_work_is_in_the_reference_list():
     entries = re.findall(r"^- (\S.*)$", refs, flags=re.M)
     assert len(entries) == len(CITED) + 6  # plus IAAO, SR 11-7, SR 26-2, the FASB update, the ACL policy statement, the Fed scenarios
     assert "SR 26-2" in refs and "supersede" in refs.lower()
+
+
+def test_guide_to_use_quotes_the_tested_numbers():
+    """docs/user_guide.md repeats numbers that other tests tie to the tables; they must match the README."""
+    root = R.parent
+    guide = (root / "docs" / "user_guide.md").read_text(); readme = (root / "README.md").read_text()
+    for s in ("$139.1bn", "$1.92bn", "25 of 29", "8 of 16", "$1.1bn", "$4.6bn", "5.22", "7.62", "11.4%", "16.3%", "81_p4x_score.py"):
+        assert s in guide and s in readme, s
+    assert "3.5% to 4.5%" in guide and "3.5% to 4.5%" in readme
+    assert (root / "scripts" / "81_p4x_score.py").exists()
+
+
+def test_what_a_count_over_eight_windows_can_show():
+    """README section 8: how often a six-in-eight rule passes a forecast that is inside its band half or three quarters of the time."""
+    from scipy.stats import binom
+    passed = lambda prob: 1 - binom.cdf(5, 8, prob)
+    assert round(100 * passed(0.5)) == 14 and round(100 * (1 - passed(0.75))) == 32
+    readme = (R.parent / "README.md").read_text()
+    assert "passed 14% of" in readme and "failed 32% of" in readme
+    assert round(0.8 * 16) == 13 and "8 of 16" in readme        # an 80% range should hold about 13 of 16 outcomes
 
 
 
@@ -303,7 +329,7 @@ def test_metric_reconciliation_and_disclosure_screen():
     assert (md("oot", "excluding the states that fail", "C3"), md("oot", "excluding the states that fail", "market value")) == (10.7, 16.4)
     assert md("spatial", "excluding the states that fail", "C3") == md("spatial", "as published", "C3") == 12.2
     n = pd.read_csv(P2 / "r5_avm_data_counts.csv").value.tolist()
-    assert n == [2_418_184, 10_335_897, 1_286_709, 748_303]
+    assert n == [2_418_184, 1_971_173, 10_335_897, 1_286_709, 748_303]      # the second: sales in the 38 jurisdictions that pass the screen
     sp = pd.read_csv(P2 / "r4_accuracy_spatial_oot.csv")
     assert round(100 * sp[sp.window.str.startswith("2024-07")].c3_minus_mktval_MdAPE_common.iloc[0], 1) == -6.1
     t = pd.read_csv(P2 / "r4_accuracy_by_exante_tier.csv")
@@ -377,3 +403,68 @@ def test_valuation_rerun_on_states_that_pass_the_screen():
     assert oot[oot.C1_trigger_single_month.astype(str) == "True"].month.min() == "2025-04"
     assert oot[oot.C1_trigger_two_consecutive.astype(str) == "True"].month.min() == "2025-05"
     assert round(max(m.prediction_psi_c1.max(), m.max_psi_inputs_not_expected_to_shift.max()), 3) == 0.013
+
+
+
+def test_checks_added_2026_12_03_prepayment():
+    """Report §5.4 (rank of the twelve-month stability design) and §5.7 (LightGBM at a fixed number of trees)."""
+    r = pd.read_csv(P1 / "r7_stability_window_rank.csv").set_index(["window", "design", "cause"])
+    late, pub, full = "stability: 2023-07..2024-06 only", "as published", "without pmms and pmms_chg3 (full rank)"
+    assert (r.loc[("all training months 2022-05..2024-06", pub, "both"), "columns"], r.loc[("all training months 2022-05..2024-06", pub, "both"), "rank"]) == (80, 80)
+    assert (r.loc[("stability: 2022-05..2023-06 only", pub, "sale"), "months"], r.loc[("stability: 2022-05..2023-06 only", pub, "sale"), "rank"]) == (14, 80)
+    assert (r.loc[(late, pub, "sale"), "months"], r.loc[(late, pub, "sale"), "columns"], r.loc[(late, pub, "sale"), "rank"]) == (12, 80, 78)
+    assert (r.loc[(late, full, "sale"), "columns"], r.loc[(late, full, "sale"), "rank"]) == (78, 78)
+    for c in ("sale", "new_lien"):                                        # the gap coefficient is identified either way
+        assert abs(r.loc[(late, pub, c), "gap_pos"] - r.loc[(late, full, c), "gap_pos"]) < 1e-12
+        assert r.loc[(late, pub, c), "gap_pos"] == pytest.approx(r.loc[(late, pub, c), "published_gap_pos"], abs=1e-12)
+    assert round(r.loc[(late, pub, "sale"), "se"], 2) == 0.30 and round(r.loc[(late, full, "sale"), "se"], 3) == 0.024
+    assert round(r.loc[(late, full, "new_lien"), "se"], 3) == 0.035 and round(r.loc[(late, full, "sale"), "odds_ratio"], 3) == 1.013
+    assert round(r.loc[("stability: 2022-05..2023-06 only", pub, "sale"), "se"], 3) == 0.022
+    s = pd.read_csv(P1 / "sensitivity_lockin.csv").set_index(["spec", "cause"])
+    assert s.loc[(late, "sale"), "se"] == pytest.approx(r.loc[(late, pub, "sale"), "se"], abs=1e-12)
+
+    f = pd.read_csv(P1 / "r7_asof_index_fixed_trees.csv")
+    f["ix"] = f["index"].str.startswith("as-of").map({True: "asof", False: "pub"})
+    a = f.set_index(["cause", "ix", "trees", "split"])
+    assert sorted(f[f.cause == "new_lien"].trees.unique()) == [68, 96] and sorted(f[f.cause == "sale"].trees.unique()) == [125, 131]
+    auc = lambda ix, n: round(a.loc[("new_lien", ix, n, "train"), "auc"], 3)
+    assert (auc("pub", 96), auc("pub", 68), auc("asof", 96), auc("asof", 68)) == (0.704, 0.687, 0.703, 0.686)
+    assert abs(a.loc[("new_lien", "pub", 96, "train"), "auc"] - a.loc[("new_lien", "asof", 96, "train"), "auc"]) < 0.0015   # the index
+    assert a.loc[("new_lien", "pub", 96, "train"), "auc"] - a.loc[("new_lien", "pub", 68, "train"), "auc"] > 0.015          # the trees
+    pa = lambda ix, n: round(a.loc[("sale", ix, n, "spatial_oot"), "pred_over_actual"], 2)
+    assert {pa("pub", 125), pa("pub", 131)} == {0.90} and {pa("asof", 125), pa("asof", 131)} <= {1.05, 1.06}
+    rep_ = f.dropna(subset=["auc_in_r5_table"]); gap = (rep_.auc - rep_.auc_in_r5_table).abs()
+    assert gap[rep_.ix == "pub"].max() < 5e-4 and gap[rep_.ix == "asof"].max() < 0.004
+    doc = (R.parent / "docs" / "prepayment_model_development_and_validation.md").read_text()
+    for x in ("1.013 (s.e. 0.024)", "68 new-lien trees against 96", "rank 78 of 80 columns", "at least 1 pp above the market rate"):
+        assert x in doc, x
+    for c in ("sale", "new_lien"):                                        # z and p of the intercept are left blank after the prior correction
+        k = pd.read_csv(P1 / f"m1_coefficients_{c}.csv", index_col=0)
+        assert k.loc["const", ["z", "p"]].isna().all() and k.drop("const")[["z", "p"]].notna().all().all()
+
+
+def test_checks_added_2026_12_03_valuation():
+    """Report §4 (full-sample point estimates, prior-sale segment), §7 (hold-out states) and §9 (two counts)."""
+    b = json.loads((P2 / "r4_bootstrap_b1000.json").read_text())["point_estimate_full_sample"]
+    assert (round(100 * b["challenger_MdAPE"], 1), round(100 * b["mktval_MdAPE"], 1), round(100 * b["avm_MdAPE"], 1)) == (11.3, 16.8, 34.4)
+    assert round(100 * b["delta_MdAPE_challenger_minus_mktval"], 1) == -5.5
+    ev = json.loads((P2 / "eval_summary.json").read_text())["bootstrap_oot"]
+    assert (round(100 * ev["mktval_MdAPE"][1], 1), round(100 * ev["delta_MdAPE_challenger_minus_mktval"][1], 1)) == (16.7, -5.4)
+    sp = pd.read_csv(P2 / "r4_accuracy_spatial_oot.csv"); sp = sp[sp.window.str.startswith("all months")].iloc[0]
+    assert (round(100 * sp.c3_minus_mktval_MdAPE_common, 1), round(100 * sp.c3_minus_mktval_boot_ci95_lo, 1), round(100 * sp.c3_minus_mktval_boot_ci95_hi, 1)) == (-0.1, -2.6, 1.9)
+    g = pd.read_csv(P2 / "accuracy_oot_by_prior_sale.csv").set_index(["group", "estimator"])
+    c3 = "C3 blend (C1+C2)"
+    assert (round(100 * g.loc[("has prior sale", c3), "MdAPE"], 1), round(100 * g.loc[("no prior sale", c3), "MdAPE"], 1)) == (9.8, 13.9)
+    assert g.loc[("has prior sale", c3), "n"] == 324_089 and g.loc[("no prior sale", c3), "n"] == 267_598
+    assert g.loc[("has prior sale", "B0 index AVM (prior sale x HPI)"), "coverage"] == 1.0   # the segment is the feature's own condition
+    t = pd.read_csv(P2 / "r4_accuracy_by_exante_tier.csv")
+    assert t[t["sample"] == "sales with a prior recorded sale"].sample_rows.iloc[0] == 324_089
+    assert round(100 * t[t.tier_basis == "assessor_mv_2021"].sample_share_of_oot.iloc[0], 1) == 90.5
+    assert round(100 * t[t.tier_basis == "prior_sale_indexed"].sample_share_of_oot.iloc[0], 1) == 54.8
+    ps = pd.read_csv(P2 / "psi_backfill_summary.csv"); h = ps[ps.split == "spatial hold-out states"].iloc[0]
+    assert (round(h.prediction_psi, 3), round(h.max_unexpected_psi, 2), h.top_unexpected, int(h.n_investigate_unexpected)) == (0.015, 0.38, "baths", 6)
+    pb = pd.read_csv(P2 / "psi_backfill.csv"); pb = pb[(pb.split == "spatial hold-out states") & (pb.psi > 0.25)]
+    assert int(pb.column.str.startswith("comp_").sum()) == 4 and {"baths", "log_sqft"} <= set(pb.column)
+    doc = (R.parent / "docs" / "avm_champion_challenger_validation.md").read_text()
+    for x in ("C3 9.8%. Without one: 13.9%", "(90.5%)", "**16.8% (15.7–18.2%)**", "**−5.5 pp (CI −6.7 to −4.4)**", "## Reproduce"):
+        assert x in doc, x

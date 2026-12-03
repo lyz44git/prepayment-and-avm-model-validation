@@ -96,7 +96,8 @@ for k, c in EST.items():
 up = pd.DataFrame(up); up.to_csv(OUT / "upmarket_1m_screen_oot.csv", index=False); print(up.round(3).to_string(index=False))
 # sensitivity: exclude non-disclosure states; segment with / without a prior recorded sale
 nd = table(o[~o.state.isin(p2.NON_DISCLOSURE)], EST); nd.to_csv(OUT / "accuracy_oot_excl_nondisclosure.csv", index=False)
-seg = table(o.assign(has_prev=o.price_prev.notna().map({True: "has prior sale", False: "no prior sale"})), EST, by="has_prev")
+# a prior sale counts when it can be indexed (price and a dated month), the condition for the prior-sale feature and B0 (11_p2_features.py)
+seg = table(o.assign(has_prev=o.b0_index.notna().map({True: "has prior sale", False: "no prior sale"})), EST, by="has_prev")
 seg.to_csv(OUT / "accuracy_oot_by_prior_sale.csv", index=False)
 print(seg.pivot(index="estimator", columns="group", values="MdAPE").round(3).to_string())
 json.dump(res, open(OUT / "eval_summary.json", "w"), indent=2, default=float); print(json.dumps(res, indent=1, default=float))

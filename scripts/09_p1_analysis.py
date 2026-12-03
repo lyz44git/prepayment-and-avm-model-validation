@@ -104,6 +104,8 @@ for c in ["sale", "new_lien"]:
     add("tenure knots (12,60,120,240)", c, cc_fit(tr, f"y_{c}", p1.LogitDesign(tenure_knots=(12, 60, 120, 240)).fit(tr)))
     early, late = tr[tr.t <= p1.T0 + 13], tr[tr.t > p1.T0 + 13]
     add("stability: 2022-05..2023-06 only", c, cc_fit(early, f"y_{c}", p1.LogitDesign().fit(early)))
+    # twelve months, one of each: pmms and pmms_chg3 are combinations of the month indicators here, so this design is short of
+    # full rank by two and the standard error it reports is not usable; 09b_p1_window_rank.py refits it at full rank
     add("stability: 2023-07..2024-06 only", c, cc_fit(late, f"y_{c}", p1.LogitDesign().fit(late)))
     add("case-control seed 1", c, cc_fit(tr, f"y_{c}", design, seed=1))
 # owner-change-confirmed sales only (non-confirmed sales treated as censored at the sale month)

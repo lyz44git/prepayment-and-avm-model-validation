@@ -1,7 +1,7 @@
 # References
 
-These are the works cited in the README and the three reports. Each entry was checked against bibliographic records
-(authors, journal, volume, pages, DOI) on 2026-11-20. The note after each entry says how this repository relates to
+These are the works cited in the README and the four reports. Each entry was checked against bibliographic records
+(authors, journal, volume, pages, DOI) on 2026-11-20, and the entries added with the loan-book study on 2026-12-02. The note after each entry says how this repository relates to
 the work. It describes the work only by its stated aim or main finding and does not attribute this repository's results to it.
 
 ## Default and loss models
@@ -13,7 +13,7 @@ the work. It describes the work only by its stated aim or main finding and does 
   — A dynamic logit model of failure with accounting and market variables, from the same estimator family.
 - King, Gary, and Langche Zeng. 2001. "Logistic Regression in Rare Events Data." *Political Analysis* 9 (2): 137–63. https://doi.org/10.1093/oxfordjournals.pan.a004868.
   — Sampling all events and a fraction of non-events, with a correction to the intercept. Both hazard studies use this
-  design. Here the fraction is drawn by hash, at the same rate for every cause, which the correction requires.
+  design. Each binary fit keeps all its events and a known share of non-events (5% of loan-months by hash in the SBA study, 10% by random draw for each cause in the prepayment study) and corrects its intercept with its own rate.
 - Das, Sanjiv R., Darrell Duffie, Nikunj Kapadia, and Leandro Saita. 2007. "Common Failings: How Corporate Defaults Are Correlated." *Journal of Finance* 62 (1): 93–117. https://doi.org/10.1111/j.1540-6261.2007.01202.x.
   — Corporate defaults cluster more than a model with observable default intensities and the doubly stochastic
   assumption allows. The paper's test cannot tell contagion, frailty and misspecified intensities apart. The SBA
@@ -27,13 +27,20 @@ the work. It describes the work only by its stated aim or main finding and does 
   The approval-era effects here are an analogue, but they are conditional associations: with age, period and cohort
   overlapping, they do not measure underwriting quality.
 - Rajan, Uday, Amit Seru, and Vikrant Vig. 2015. "The Failure of Models That Predict Failure: Distance, Incentives, and Defaults." *Journal of Financial Economics* 115 (2): 237–60. https://doi.org/10.1016/j.jfineco.2014.09.012.
-  — A default model fitted before securitization fails afterwards, because lenders' changing use of soft information
+  — A default model fitted in a period of low securitization under-predicts defaults in a period of high securitization, especially where soft information mattered more, because lenders' changing use of soft information
   alters the data-generating process. In the SBA data, forecasts also deteriorate across cohorts. The SBA data do not
   observe soft information, so they do not identify why the cohorts changed.
 - Fuster, Andreas, Paul Goldsmith-Pinkham, Tarun Ramadorai, and Ansgar Walther. 2022. "Predictably Unequal? The Effects of Machine Learning on Credit Markets." *Journal of Finance* 77 (1): 5–47. https://doi.org/10.1111/jofi.13090.
   — Traditional and machine-learning default models and their distributional effects in mortgage lending. The AUC and
   calibration comparisons here are this repository's results. The valuation study's tract-level gaps are not
   borrower-level fairness measures.
+- Glennon, Dennis, and Peter Nigro. 2005. "Measuring the Default Risk of Small Business Loans: A Survival Analysis Approach." *Journal of Money, Credit and Banking* 37 (5): 923–47. https://doi.org/10.1353/mcb.2005.0051.
+  — A discrete-time hazard for the default of SBA 7(a) loans. The credit-loss model here is of the same kind, on
+  later loans and with charge-off, an administrative event, as the outcome.
+- Hand, David J. 2006. "Classifier Technology and the Illusion of Progress." *Statistical Science* 21 (1): 1–14. https://doi.org/10.1214/088342306000000060.
+  — Argues that the measured advantage of sophisticated classifiers over simple ones overstates what survives in
+  use, among other reasons because the population drifts. Here LightGBM ranked better than the logit and did not
+  fix the level out of time; that is this repository's result.
 
 ## Prepayment
 
@@ -68,9 +75,85 @@ the work. It describes the work only by its stated aim or main finding and does 
   — Racial gaps in property assessment relative to market values. The valuation study measures a related gap for
   vendor AVMs and shows that its size depends on how price tiers are defined (§9 of that report). That sensitivity is
   this repository's result, not a claim about the cited paper.
-- International Association of Assessing Officers. 2013. *Standard on Ratio Studies*. Kansas City, MO: International Association of Assessing Officers.
+- International Association of Assessing Officers. 2013. *Standard on Ratio Studies*. Kansas City, MO: International Association of Assessing Officers. https://www.iaao.org/wp-content/uploads/Standard_on_Ratio_Studies.pdf.
   — The definitions of the coefficient of dispersion (COD) and the price-related differential (PRD) used for vendor
   values. The standard's thresholds are for property tax assessment, not for approving a bank AVM.
+
+## Forecasting through shifts, simple benchmarks and forecast evaluation
+
+- Clements, Michael P., and David F. Hendry. 1996. "Intercept Corrections and Structural Change." *Journal of Applied Econometrics* 11 (5): 475–94. https://doi.org/10.1002/(SICI)1099-1255(199609)11:5%3C475::AID-JAE409%3E3.0.CO;2-9.
+  — Structural change as a source of forecast failure, and intercept corrections that reduce the bias after a
+  shift at the cost of a larger forecast-error variance. Trailing recalibration in the credit-loss and prepayment
+  studies is a correction of this kind.
+- Castle, Jennifer L., Michael P. Clements, and David F. Hendry. 2015. "Robust Approaches to Forecasting." *International Journal of Forecasting* 31 (1): 99–112. https://doi.org/10.1016/j.ijforecast.2014.11.002.
+  — Forecasting devices that stay close after unanticipated shifts in the level of a series. The comparison of such
+  devices with the macro models in this repository is its own.
+- Meese, Richard A., and Kenneth Rogoff. 1983. "Empirical Exchange Rate Models of the Seventies: Do They Fit Out of Sample?" *Journal of International Economics* 14 (1–2): 3–24. https://doi.org/10.1016/0022-1996(83)90017-X.
+  — Structural exchange-rate models, given the realised values of their explanatory variables, forecast no better
+  than a random walk. The back-tests here also give each model the realised macro path.
+- Atkeson, Andrew, and Lee E. Ohanian. 2001. "Are Phillips Curves Useful for Forecasting Inflation?" *Federal Reserve Bank of Minneapolis Quarterly Review* 25 (1): 2–11. https://doi.org/10.21034/qr.2511.
+  — Phillips-curve forecasts of inflation were no more accurate than a naive forecast from past inflation.
+- Welch, Ivo, and Amit Goyal. 2008. "A Comprehensive Look at the Empirical Performance of Equity Premium Prediction." *Review of Financial Studies* 21 (4): 1455–1508. https://doi.org/10.1093/rfs/hhm014.
+  — Most predictors of the equity premium did not beat the historical mean reliably out of sample.
+- Makridakis, Spyros, Evangelos Spiliotis, and Vassilios Assimakopoulos. 2020. "The M4 Competition: 100,000 Time Series and 61 Forecasting Methods." *International Journal of Forecasting* 36 (1): 54–74. https://doi.org/10.1016/j.ijforecast.2019.04.014.
+  — In a competition over 100,000 series, most of the most accurate entries were combinations of mainly statistical
+  methods, and the pure machine-learning entries did poorly.
+- Bates, J. M., and C. W. J. Granger. 1969. "The Combination of Forecasts." *Operational Research Quarterly* 20 (4): 451–68. https://doi.org/10.1057/jors.1969.103.
+  — Combining two forecasts can give a lower error than either. The volume forecast here is an equal-weight mean of
+  two.
+- Stock, James H., and Mark W. Watson. 2004. "Combination Forecasts of Output Growth in a Seven-Country Data Set." *Journal of Forecasting* 23 (6): 405–30. https://doi.org/10.1002/for.928.
+  — Simple combinations of many forecasts were more stable and more accurate than the individual forecasts and than
+  more elaborate weighting schemes.
+- Smith, Jeremy, and Kenneth F. Wallis. 2009. "A Simple Explanation of the Forecast Combination Puzzle." *Oxford Bulletin of Economics and Statistics* 71 (3): 331–55. https://doi.org/10.1111/j.1468-0084.2008.00541.x.
+  — Estimation error in the weights explains why a simple average often beats estimated weights.
+- Hyndman, Rob J., Anne B. Koehler, Ralph D. Snyder, and Simone Grose. 2002. "A State Space Framework for Automatic Forecasting Using Exponential Smoothing Methods." *International Journal of Forecasting* 18 (3): 439–54. https://doi.org/10.1016/S0169-2070(01)00110-8.
+  — The state-space form of exponential smoothing with automatic model selection, the method behind the
+  exponential-smoothing forecasts of the loan-book study.
+- Wickramasuriya, Shanika L., George Athanasopoulos, and Rob J. Hyndman. 2019. "Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization." *Journal of the American Statistical Association* 114 (526): 804–19. https://doi.org/10.1080/01621459.2018.1448825.
+  — The MinT reconciliation used to make the 40 volume series add up.
+- Diebold, Francis X., and Roberto S. Mariano. 1995. "Comparing Predictive Accuracy." *Journal of Business & Economic Statistics* 13 (3): 253–63. https://doi.org/10.1080/07350015.1995.10524599.
+  — The test of equal forecast accuracy used to compare volume methods and balance forecasts.
+- Harvey, David, Stephen Leybourne, and Paul Newbold. 1997. "Testing the Equality of Prediction Mean Squared Errors." *International Journal of Forecasting* 13 (2): 281–91. https://doi.org/10.1016/S0169-2070(96)00719-4.
+  — The small-sample correction applied to that test.
+- Williams, W. H., and M. L. Goodman. 1971. "A Simple Method for the Construction of Empirical Confidence Limits for Economic Forecasts." *Journal of the American Statistical Association* 66 (336): 752–54. https://doi.org/10.1080/01621459.1971.10482340.
+  — Limits for a forecast taken from the distribution of its past errors. The range attached to the balance
+  forecast is built this way; that it held 8 of 16 later outcomes is this repository's result.
+- Chatfield, Chris. 1993. "Calculating Interval Forecasts." *Journal of Business & Economic Statistics* 11 (2): 121–35. https://doi.org/10.1080/07350015.1993.10509938.
+  — A review of interval forecasts, including the reasons they tend to be too narrow.
+- Croushore, Dean, and Tom Stark. 2001. "A Real-Time Data Set for Macroeconomists." *Journal of Econometrics* 105 (1): 111–30. https://doi.org/10.1016/S0304-4076(01)00072-0.
+  — Macro data as they stood at each date, as opposed to today's revised values. The back-tests here use revised
+  values, a stated limit.
+
+## Bank loss forecasting, stress tests and allowances
+
+- Guerrieri, Luca, and Michelle Welch. 2012. "Can Macro Variables Used in Stress Testing Forecast the Performance of Banks?" Finance and Economics Discussion Series 2012-49. Washington, DC: Board of Governors of the Federal Reserve System. https://www.federalreserve.gov/pubs/feds/2012/201249/201249abs.html.
+  — On public bank data, macro variables improve out-of-sample forecasts of some performance measures and not
+  others, and the uncertainty around the forecasts makes alternative scenarios hard to tell apart. The comparison
+  of model choice and scenario in the lifetime loss here is on loan-level SBA data and is this repository's.
+- Covas, Francisco B., Ben Rump, and Egon Zakrajšek. 2014. "Stress-Testing US Bank Holding Companies: A Dynamic Panel Quantile Regression Approach." *International Journal of Forecasting* 30 (3): 691–713. https://doi.org/10.1016/j.ijforecast.2013.11.003.
+  — A top-down model of bank losses and revenues on public data that forecasts their distribution.
+- Hirtle, Beverly, Anna Kovner, James Vickery, and Meru Bhanot. 2016. "Assessing Financial Stability: The Capital and Loss Assessment under Stress Scenarios (CLASS) Model." *Journal of Banking & Finance* 69 (S1): S35–S55. https://doi.org/10.1016/j.jbankfin.2015.09.021.
+  — A top-down stress-test model built on public regulatory data and simple econometric equations.
+- Kapinos, Pavel, and Oscar A. Mitnik. 2016. "A Top-Down Approach to Stress-Testing Banks." *Journal of Financial Services Research* 49 (2–3): 229–64. https://doi.org/10.1007/s10693-015-0228-8.
+  — A top-down stress test on public bank data. The SBA studies share its reliance on a short public history, but they build up from loan records and are not top-down in its sense.
+- Chae, Sarah, Robert F. Sarama, Cindy M. Vojtech, and James Wang. 2018. "The Impact of the Current Expected Credit Loss Standard (CECL) on the Timing and Comparability of Reserves." Finance and Economics Discussion Series 2018-020. Washington, DC: Board of Governors of the Federal Reserve System. https://doi.org/10.17016/FEDS.2018.020.
+  — For first-lien mortgages, the size and timing of CECL provisions depend on the assumed path of house prices,
+  which makes provisions harder to compare across banks.
+
+## From loans and regions to the aggregate
+
+- Moulton, Brent R. 1990. "An Illustration of a Pitfall in Estimating the Effects of Aggregate Variables on Micro Units." *Review of Economics and Statistics* 72 (2): 334–38. https://doi.org/10.2307/2109724.
+  — Standard errors of aggregate variables in micro data can be badly understated when the errors are correlated
+  within groups. In the hazard models the macro terms vary only by month.
+- Nakamura, Emi, and Jón Steinsson. 2018. "Identification in Macroeconomics." *Journal of Economic Perspectives* 32 (3): 59–86. https://doi.org/10.1257/jep.32.3.59.
+  — Cross-sectional estimates identify relative effects; the aggregate effect is absorbed by time effects and needs
+  further assumptions.
+- Chodorow-Reich, Gabriel. 2020. "Regional Data in Macroeconomics: Some Advice for Practitioners." *Journal of Economic Dynamics and Control* 115: 103875. https://doi.org/10.1016/j.jedc.2020.103875.
+  — How estimates from regional data relate to aggregate effects. The state panel of the loan-book study gave a
+  response in sample that did not improve a forecast of the total; the reason is not identified here.
+- Bachas, Natalie, Olivia S. Kim, and Constantine Yannelis. 2021. "Loan Guarantees and Credit Supply." *Journal of Financial Economics* 139 (3): 872–94. https://doi.org/10.1016/j.jfineco.2020.08.008.
+  — Lenders bunch SBA loans at a size threshold in the guarantee schedule, so lending responds to the guarantee. The
+  steps in loan size at the dates of programme changes here are a coincidence of dates; no test of cause was run.
 
 ## Estimation and inference methods
 
@@ -97,14 +180,14 @@ the work. It describes the work only by its stated aim or main finding and does 
 
 ## Supervisory and accounting guidance
 
-- Board of Governors of the Federal Reserve System and Office of the Comptroller of the Currency. 2011. "Supervisory Guidance on Model Risk Management." SR 11-7 / OCC Bulletin 2011-12, April 4.
+- Board of Governors of the Federal Reserve System and Office of the Comptroller of the Currency. 2011. "Supervisory Guidance on Model Risk Management." SR 11-7 / OCC Bulletin 2011-12, April 4. https://www.federalreserve.gov/boarddocs/srletters/2011/sr1107.pdf.
   — The structure of the validation reports: conceptual soundness, outcomes analysis, ongoing monitoring, use limits.
   It was replaced in April 2026 (next entry).
 - Board of Governors of the Federal Reserve System, Office of the Comptroller of the Currency, and Federal Deposit Insurance Corporation. 2026. "Revised Guidance on Model Risk Management." SR 26-2 / OCC Bulletin 2026-13 / FDIC FIL-15-2026, April 17. https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm.
   — Supersedes SR 11-7. It sets no enforceable standards, is aimed mainly at banks with more than $30 billion in assets,
   narrows the definition of a model, and leaves generative and agentic AI out of scope. The reports here follow the 2011
   structure.
-- Financial Accounting Standards Board. 2016. *Financial Instruments—Credit Losses (Topic 326): Measurement of Credit Losses on Financial Instruments*. Accounting Standards Update 2016-13. Norwalk, CT: Financial Accounting Standards Board.
+- Financial Accounting Standards Board. 2016. *Financial Instruments—Credit Losses (Topic 326): Measurement of Credit Losses on Financial Instruments*. Accounting Standards Update 2016-13. Norwalk, CT: Financial Accounting Standards Board. https://storage.fasb.org/ASU%202016-13.pdf.
   — The current expected credit loss (CECL) standard behind the lifetime-loss framing.
 - Office of the Comptroller of the Currency, Board of Governors of the Federal Reserve System, Federal Deposit Insurance Corporation, and National Credit Union Administration. 2023. "Interagency Policy Statement on Allowances for Credit Losses (Revised April 2023)." *Federal Register* 88, no. 81 (April 27, 2023): 25479–88. https://www.federalregister.gov/documents/2023/04/27/2023-08876/interagency-policy-statement-on-allowances-for-credit-losses-revised-april-2023.
   — Beyond the reasonable and supportable forecast period, estimates revert to historical loss information or a proxy.

@@ -1,0 +1,33 @@
+cause,index,tree_count,trees,split,rows,events,auc,pred_over_actual,auc_in_r5_table
+sale,published (full),trees of the published fit,125,train,13076784,27707,0.704139201292664,0.9977259498614134,0.704139201292664
+sale,published (full),trees of the published fit,125,oot,5678191,10411,0.6417754375833848,1.0090681494243412,0.6417754375833848
+sale,published (full),trees of the published fit,125,spatial,2878807,5611,0.6470656007311482,0.9417145735125021,0.6470656007311482
+sale,published (full),trees of the published fit,125,spatial_oot,1251574,2184,0.6334084700000266,0.9014274178850503,0.6334084700000266
+sale,published (full),trees of the as-of fit,131,train,13076784,27707,0.7057939084541102,0.998207334221234,
+sale,published (full),trees of the as-of fit,131,oot,5678191,10411,0.6416945172746664,1.0091684832543286,
+sale,published (full),trees of the as-of fit,131,spatial,2878807,5611,0.6470726929049815,0.9364166914398467,
+sale,published (full),trees of the as-of fit,131,spatial_oot,1251574,2184,0.6333960069583554,0.8958205455227791,
+new_lien,published (full),trees of the published fit,96,train,13076784,16071,0.7037525529577658,1.0002725755985975,0.7037525529577658
+new_lien,published (full),trees of the published fit,96,oot,5678191,8406,0.5926773305834035,0.7352248616407061,0.5926773305834035
+new_lien,published (full),trees of the published fit,96,spatial,2878807,3519,0.6108363362592257,1.030704076800076,0.6108363362592257
+new_lien,published (full),trees of the published fit,96,spatial_oot,1251574,1980,0.577699833673654,0.7300748428322344,0.577699833673654
+new_lien,published (full),trees of the as-of fit,68,train,13076784,16071,0.687445442145204,1.000013629768707,
+new_lien,published (full),trees of the as-of fit,68,oot,5678191,8406,0.5920582082102084,0.7428051676118298,
+new_lien,published (full),trees of the as-of fit,68,spatial,2878807,3519,0.6109193357163218,1.0298840015939799,
+new_lien,published (full),trees of the as-of fit,68,spatial_oot,1251574,1980,0.5774144264279261,0.7377318983887572,
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,125,train,13076784,27707,0.7043142295545952,0.998438811447951,
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,125,oot,5678191,10411,0.6422512313865782,1.0090299946015975,
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,125,spatial,2878807,5611,0.6498142962262693,1.090696863246975,
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,125,spatial_oot,1251574,2184,0.6363617357358303,1.0565841288804463,
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,131,train,13076784,27707,0.7060891918830423,0.9989007775387971,0.706077605894924
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,131,oot,5678191,10411,0.6423122988492562,1.0099237560795753,0.6423133354166635
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,131,spatial,2878807,5611,0.6500290592078847,1.0876548354042161,0.6494617666832101
+sale,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,131,spatial_oot,1251574,2184,0.636408527068169,1.0534259114108218,0.6346373394685471
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,96,train,13076784,16071,0.7029761889829448,0.998461058131938,
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,96,oot,5678191,8406,0.5927006947363664,0.7288918811679376,
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,96,spatial,2878807,3519,0.6123490924388685,0.9970809833666886,
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the published fit,96,spatial_oot,1251574,1980,0.5824467552717688,0.6922279784551782,
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,68,train,13076784,16071,0.6861771731188545,0.9983921661510612,0.6867475486065441
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,68,oot,5678191,8406,0.5920942943164637,0.7345086929029867,0.5912501915478757
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,68,spatial,2878807,3519,0.613356489306208,0.9892579634374443,0.613216381518207
+new_lien,"as-of (train_xh, frozen after 2024-06)",trees of the as-of fit,68,spatial_oot,1251574,1980,0.5807125451316284,0.690288344063773,0.5770503873799624

@@ -1,0 +1,76 @@
+{
+ "last_complete_month": "2026-08",
+ "reconciliation_choice": {
+  "US": {
+   "BU": 0.16672145805290475,
+   "MinT": 0.15773340638757025
+  },
+  "processing groups": {
+   "BU": 0.16727715943924212,
+   "MinT": 0.15213995390420404
+  }
+ },
+ "reconciliation_adopted": "MinT",
+ "mint_shrinkage_lambda": {
+  "min": 0.04928955161500498,
+  "median": 0.1749076549387167,
+  "max": 0.6368681060115795
+ },
+ "P2": {
+  "rule": "US new-loan dollars, V2 (a) reconciled, 24 months: forecast / actual within 0.75-1.25 at >= 6 of 8 origins",
+  "reconciliation": "MinT",
+  "ratios": {
+   "2009-12": 0.8959,
+   "2011-12": 0.8906,
+   "2013-12": 0.7385,
+   "2015-12": 0.6923,
+   "2017-12": 0.8784,
+   "2019-12": 0.7822,
+   "2021-12": 0.9957,
+   "2023-12": 0.7724
+  },
+  "within": 6,
+  "origins": 8,
+  "passed": true
+ },
+ "P4": {
+  "rule": "12-month US dollars, 57 origins: V2 (a) mean absolute log error below N1 and E1, and two-sided DM vs the better p < 0.05",
+  "reconciliation": "MinT",
+  "mean_abs_log_error": {
+   "E1": 0.11510944391149623,
+   "N1": 0.14206525824778554,
+   "N2": 0.1522886282453307,
+   "V2a": 0.1577334063875702,
+   "V2b": 0.15757468502206928
+  },
+  "better_benchmark": "E1",
+  "dm": {
+   "mean_d": 0.04262396247607401,
+   "stat": 1.4421061744917298,
+   "p": 0.15484206848772952
+  },
+  "passed": false
+ },
+ "dm_vs_better_benchmark_all_methods": {
+  "N1": {
+   "mean_d": 0.02695581433628938,
+   "stat": 2.1893761747443983,
+   "p": 0.03275333659463196
+  },
+  "N2": {
+   "mean_d": 0.03717918433383449,
+   "stat": 2.4357061329044867,
+   "p": 0.018070726402727357
+  },
+  "V2a": {
+   "mean_d": 0.04262396247607401,
+   "stat": 1.4421061744917298,
+   "p": 0.15484206848772952
+  },
+  "V2b": {
+   "mean_d": 0.042465241110573,
+   "stat": 1.6850607090956877,
+   "p": 0.097542499964549
+  }
+ }
+}

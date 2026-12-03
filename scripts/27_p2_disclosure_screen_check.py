@@ -61,6 +61,7 @@ hd = pd.read_csv(REPORTS / "hpi_diagnostics.csv")
 nat = hd[hd.level == "national"].set_index("version").n_pairs
 counts = pd.DataFrame([
     {"item": "arm's-length resales in the sample (2022-05..2025-08)", "value": int(len(S))},
+    {"item": "of which in the jurisdictions that pass the screen computed over all resales", "value": int((~S.state.isin(fail)).sum())},
     {"item": "comparable-sale pool, arm's-length sales 2012-01..2022-04", "value": int(pq.ParquetFile(DW / "comp_pool.parquet").metadata.num_rows)},
     {"item": "repeat-sales pairs, full index (all states, all months; prepayment study)", "value": int(nat["full"])},
     {"item": "repeat-sales pairs, index used here (second sale <= 2024-06, hold-out states excluded)", "value": int(nat["train_xh"])},

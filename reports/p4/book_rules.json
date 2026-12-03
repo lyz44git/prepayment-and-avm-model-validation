@@ -1,0 +1,59 @@
+{
+ "rule": "estimated balance at T+24, M1 with V2 (a) reconciled, realised macro: forecast / recorded within 0.90-1.10 at >= 6 of 8 origins",
+ "reconciliation": "MinT",
+ "ratios": {
+  "2009-12": 0.7712,
+  "2011-12": 0.9304,
+  "2013-12": 0.9035,
+  "2015-12": 0.8796,
+  "2017-12": 0.9694,
+  "2019-12": 0.8766,
+  "2021-12": 0.9642,
+  "2023-12": 0.8692
+ },
+ "within": 4,
+ "origins": 8,
+ "templates": [
+  {
+   "origin": "2009-12",
+   "fallback_cells": [],
+   "templates": 27791
+  },
+  {
+   "origin": "2011-12",
+   "fallback_cells": [],
+   "templates": 29204
+  },
+  {
+   "origin": "2013-12",
+   "fallback_cells": [],
+   "templates": 28092
+  },
+  {
+   "origin": "2015-12",
+   "fallback_cells": [],
+   "templates": 36516
+  },
+  {
+   "origin": "2017-12",
+   "fallback_cells": [],
+   "templates": 40048
+  },
+  {
+   "origin": "2019-12",
+   "fallback_cells": [],
+   "templates": 32904
+  },
+  {
+   "origin": "2021-12",
+   "fallback_cells": [],
+   "templates": 36266
+  },
+  {
+   "origin": "2023-12",
+   "fallback_cells": [],
+   "templates": 34607
+  }
+ ],
+ "passed": false
+}

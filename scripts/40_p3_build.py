@@ -40,6 +40,8 @@ WITH b AS (
     try_cast(ApprovalDate AS DATE) AS approval
   FROM dd
 )
+-- loan_id: the sort key is not unique (758 tied groups, 1,543 loans, among the modelled loans), so tied loans can swap ids
+-- between rebuilds; the 5% sample is keyed on loan_id. To be given a unique key at the next data rebuild (see Reproduce).
 SELECT row_number() OVER (ORDER BY approval, gross_approval, term, ProjectState, md5(concat(BorrName, BorrStreet))) AS loan_id,
   approval_fy, (year(approval) - 2000) * 12 + month(approval) - 1 AS approval_m,
   (year(disb) - 2000) * 12 + month(disb) - 1 AS disb_m, term, gross_approval, sba_gty,

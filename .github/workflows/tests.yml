@@ -17,3 +17,10 @@ jobs:
           cache-dependency-path: service/requirements.txt
       - run: pip install -r service/requirements.txt scipy statsmodels matplotlib
       - run: pytest tests service/tests -q -rs
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f service/Dockerfile -t valuation-service .
+      - run: docker run --rm valuation-service python -m pytest service/tests -q -p no:cacheprovider

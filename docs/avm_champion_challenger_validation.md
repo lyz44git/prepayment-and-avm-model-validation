@@ -62,8 +62,8 @@ Out-of-time window, 591,687 sales (`vendor_accuracy_oot.csv`). Metrics:
    - It is therefore **not a valid benchmark**, and any model trained with it on sold homes would leak the
      target.
 3. **Vendor A market value and the assessor value** behave like ~2022 assessed values: implied dates 2022-04 and
-   2022-02. Both are regressive (PRD > 1.03).
-4. **Mortgage-rate field.** The prepayment study found that Vendor A's "interest rate" equals the PMMS rate of the lien month.
+   2022-02. Both PRDs (1.10, 1.11) exceed the IAAO bound of 1.03, which points to regressivity; pooled across states and computed on realised prices, this is not a test.
+4. **Mortgage-rate field.** The prepayment study found that Vendor A's "interest rate" tracks the PMMS rate of the lien month within 0.02 pp.
    It is modelled, not recorded.
 
 ## 3. Challengers
@@ -92,15 +92,17 @@ Out-of-time window, 591,687 sales (`vendor_accuracy_oot.csv`). Metrics:
 | C2 neighbour-attention NN | 100% | 0.988 | 12.0% | 43.4% | 68.9% | 26.0 |
 | **C3 blend** | 100% | 0.974 | **11.4%** | **45.1%** | **70.5%** | 24.5 |
 
-- **Confidence intervals.** County-cluster bootstrap (200 draws) on the 454,526 rows where both Vendor A fields
-  exist: C3 MdAPE **11.3% (95% CI 10.9–11.7%)** vs Vendor A market value **16.7% (15.7–18.2%)**, a difference of
-  **−5.4 pp (CI −6.7 to −4.4)**. Against the Vendor A AVM: 34.4% (33.5–35.2%).
+- **Confidence intervals.** On the 454,526 rows where both Vendor A fields exist: C3 MdAPE **11.3% (95% CI
+  10.9–11.7%)** vs Vendor A market value **16.8% (15.7–18.2%)**, a difference of **−5.5 pp (CI −6.7 to −4.4)**. Against
+  the Vendor A AVM: 34.4% (33.5–35.2%). Point estimates are on the full sample (`r4_bootstrap_b1000.json`); the intervals
+  are from a county-cluster bootstrap with 200 draws, whose medians are 16.7% and −5.4 (`eval_summary.json`).
 - **Common support** (419,615 rows with all four vendor values): C3 11.1%, Vendor A market value 16.6%, Vendor A AVM 34.3%.
 - **Excluding the 12 non-disclosure states** (464,080 rows): C3 10.8% vs Vendor A market value 16.3%. The result holds.
   Excluding instead the 12 states that fail the price-disclosure screen as it was meant to be computed (460,745 rows;
   §5, `r5_accuracy_by_screen_version.csv`): C3 10.7% vs 16.4%. Retrained without them as well (§9), the result is the
   same.
-- **Segments.** With a prior recorded sale: C3 9.9%. Without one: 14.0%.
+- **Segments.** With a prior sale that can be indexed (a recorded price and a complete date, the condition for the
+  prior-sale feature; 54.8% of out-of-time sales): C3 9.8%. Without one: 13.9% (`accuracy_oot_by_prior_sale.csv`).
 
 **Spatial hold-out (416,381 sales in 9 states the models never saw, index rebuilt without them).**
 
@@ -112,8 +114,9 @@ Out-of-time window, 591,687 sales (`vendor_accuracy_oot.csv`). Metrics:
 | C2 neighbour-attention NN | 12.9% | 40.9% | 0.991 |
 | C3 blend | 12.2% | 42.3% | 0.959 |
 
-Out of geography, **the challenger does no better than Vendor A market value**: no measurable difference, bootstrap
-difference +0.1 pp, CI −2.5 to +1.8 (no equivalence test was run, so this is not evidence that the two are equal). Most hold-out sales fall in 2022–24, when that vendor's ~2022 values were still current, and the
+Out of geography, **the challenger does no better than Vendor A market value**: no measurable difference, −0.1 pp
+on the rows with both Vendor A fields, 95% CI −2.6 to +1.9 from 1,000 county-cluster draws (`r4_accuracy_spatial_oot.csv`;
+the median of the first 200 draws is +0.1, CI −2.5 to +1.8) (no equivalence test was run, so this is not evidence that the two are equal). Most hold-out sales fall in 2022–24, when that vendor's ~2022 values were still current, and the
 hold-out states get only a division-level index. The attention network transports best of the three challengers
 (median ratio 0.991 vs 0.935 for GBM). Its embedding for an unseen state never receives a training example, so its value
 is set by the initialisation. Re-scoring the trained network with that embedding replaced by zeros, by the mean of the
@@ -141,7 +144,7 @@ exact split-conformal rank ceil((n + 1) × 0.8) instead of an interpolated quant
 
 **Price tiers (upmarket).**
 - Top within-state decile MdAPE: C3 16.3%, C2 16.1%, Vendor A market value 18.2%, Vendor A AVM 47.9%.
-- Bottom decile (non-standard and distressed resales) is poor for every estimator (30–74%).
+- The bottom within-state price decile is poor for every estimator (30–74%); whether those sales were distressed is not observed.
 - $1M+ screen: C1 AUC 0.954 vs Vendor A market value 0.947. Recall 72.9% vs 67.4% at precision 88.5% vs 90.7%.
   The ranking gain is small; the recall gain comes with lower precision.
 
@@ -197,11 +200,10 @@ decision, so this is not a fair-lending test.
   mean at both ends and conditions the within-tier disparity on the outcome. Tiers built on a value known before the
   sale (§9) remove most of the bottom-decile error and most of the Vendor A AVM's minority-share gap; neither tiering is
   neutral, because both ex-ante values are also challenger inputs.
-- **Sold homes are not the collateral that matters at default.** The test set is arm's-length resales; distressed sales
-  and unsold homes are not in it.
+- **Sold homes are not the collateral that matters at default.** The test set is resales on arm's-length deed types; distressed sales are not identified, and unsold homes are not in it.
 - **Bootstrap and conformal details.** The county-cluster bootstrap uses 200 draws (1,000 in §9 give the same result). The LightGBM tree count was
   early-stopped on the same calibration window later used for the conformal quantile, which weakens the split-conformal
-  coverage guarantee; the out-of-time coverage of 77.5% is the relevant check.
+  coverage guarantee; the April–June calibration sales also enter the repeat-sales index behind the features. The out-of-time coverage of 77.5% is the relevant check.
 
 ## 6. Monitoring plan (proposed)
 
@@ -246,6 +248,11 @@ LightGBM was at 10.9%) would have: it first fires in 2025-05, and under its two-
 baseline is slightly optimistic, because the LightGBM tree count was early-stopped on the calibration window. The
 same blind spot appears in the credit-loss study.
 
+A change of geography is a different case. Scored as one batch, the sales of the nine hold-out states have a
+prediction PSI of 0.015, but six stable inputs are above 0.25 (bath count 0.38, four comparable-sale features and
+living area; last row of `psi_backfill_summary.csv`), so under the rule of §6 that batch would be sent for
+investigation. The input statistics see a new population and did not see the drift over time.
+
 ## 8. Findings log and use limits
 
 There was no pre-set rule for replacing a vendor value with the challenger, so the comparison below is reported as
@@ -255,13 +262,13 @@ evidence, not as an adoption decision.
 |---|---|---|---|---|
 | V1 | High | Open | Vendor A AVM sits 32% below sale prices (median ratio 0.684, median error 34.4%); its stated error has no ranking power (AUC 0.498) | Not usable as a collateral value without recalibration; do not use the stated error |
 | V2 | High | Open | Vendor B estimated value is anchored to the recorded sale price (29.5% within 0.5%) | Not a benchmark and never a model feature (target leakage) |
-| V3 | Medium | Open | Vendor A market value and the 2025 assessor value behave like 2022 values and are regressive (PRD > 1.03) | Re-index before use; monitor staleness quarterly |
+| V3 | Medium | Open | Vendor A market value and the 2025 assessor value behave like 2022 values; PRD above 1.03 points to regressivity | Re-index before use; monitor staleness quarterly |
 | V4 | Medium | Open | The challenger beats the best usable vendor out of time (11.4% against 16.3%). In nine unseen states there is no measurable difference over all months (12.2% against 12.0%; 12.3–12.7% for the blend with other values of its untrained unseen-state embedding), and that comparison splits by period: the vendor is better in 2022-05..2024-06, when its ~2022 values were current (9.3% against 11.9%), and the challenger out of time (12.8% against 18.5%) | Judge out-of-footprint use against a vendor value of the same vintage; do not read the all-month result as transferability |
 | V5 | Medium | Open | Error rose from 11.1% to 12.9% over 14 months while prediction PSI and the PSI of the stable inputs stayed at or below 0.012 | Outcome trigger: median error 1.5 points above the calibration window for two consecutive months (first crossed in 2025-05, fires in 2025-06) |
 | V6 | Medium | Open | 80% conformal intervals cover 77.5% out of time; tree count early-stopped on the calibration window | Recalibrate the conformal quantile when coverage falls below 75% |
 | V7 | Low | Open | Bottom-tier accuracy depends on how tiers are built: on realised-price deciles the blend values the lowest decile at 1.41 times price (error 41.3%); on deciles of the indexed prior sale its error there is 16.6% (§9) | Monitor the tails on tiers known before the sale; no low-value collateral use without that check |
 | V8 | Low | Open | The Vendor A AVM's within-tier minority gap (−9.1 log points on realised-price tiers) shrinks to −1.0 to −2.4 and is not significant on tiers known before the sale; the blend's gap changes sign, from −2.0 to +2.6 or +3.0 (§9) | No fairness conclusion from either tiering alone; report both |
-| V9 | Info | Info | Vendor "interest rate" is the PMMS rate of the lien month (prepayment study, F8) | Not a recorded loan rate |
+| V9 | Info | Info | Vendor "interest rate" tracks the PMMS rate of the lien month (prepayment study, F8) | Not a recorded loan rate |
 | V10 | Medium | Closed | The price-disclosure screen did not bind: missing prices dropped out of each state's share, so every state passed; over all resales 12 states fall below 90% (Texas 0.64; §5) | Re-run on the 38 jurisdictions that pass (§9): 10.7% against 16.4% out of time, 11.9% against 12.0% in unseen states; the published tables keep all states |
 
 **Disposition.** Research and benchmark use. The challenger is a monitoring benchmark for vendor values in the states
@@ -283,7 +290,7 @@ comparison is confounded with the vendor's value date.
 
 **Price tiers known before the sale.** The tier tables above sort on the realised price. Rebuilt on within-state
 deciles of two values known before the sale, the prior sale indexed to 2024-06 (54.8% of out-of-time sales) and the
-2021 assessor market value (90.6%) (`scripts/25_p2_exante_tiers.py`, `r4_accuracy_by_exante_tier.csv`,
+2021 assessor market value (90.5%) (`scripts/25_p2_exante_tiers.py`, `r4_accuracy_by_exante_tier.csv`,
 `r4_disparity_exante_tier.csv`, 500 county-cluster draws):
 
 | Tier basis | Vendor A AVM, Q5 − Q1 (log points × 100, 95% CI) | Blend, Q5 − Q1 (95% CI) |
@@ -302,7 +309,7 @@ extreme bottom-decile error are not robust findings (V7, V8).
 
 **The pipeline re-run on the states that pass the price-disclosure screen** (`scripts/29_p2_screened_rerun.sh`,
 `r6_screened_*`). With each state's share of priced resales computed over all resales (§5), 12 states fail and the
-sample falls to 1,971,173 sales in 38 jurisdictions; every step from the sample to the bootstrap and the monitoring
+sample falls to 1,971,173 sales in 38 jurisdictions (`r5_avm_data_counts.csv`); every step from the sample to the bootstrap and the monitoring
 back-test was re-run without them, with the house-price index kept as published.
 
 | Result | Published (all states) | Re-run (states that pass) |
@@ -337,3 +344,31 @@ Full citations are in `docs/references.md`.
 - **Model risk.** The structure of this report (vendor due diligence, challengers, outcomes analysis, monitoring and use
   limits) follows the 2011 supervisory guidance on model risk management (SR 11-7 / OCC 2011-12), since replaced by
   revised guidance (SR 26-2 / OCC Bulletin 2026-13, April 2026).
+
+## Reproduce
+
+These scripts read the licensed working tables (`data_work/`, set by `MVAL_WORK`) and cannot run from a clone. The
+order is given so that the code can be read in sequence; the tables they write are in `reports/p2/`.
+
+| Step | Scripts | What it does |
+|---|---|---|
+| 1 | `10_p2_sales.py` (after `05_build_hpi.py`) | the sample of arm's-length resales and the pool of comparable sales |
+| 2 | `11_p2_features.py` | the features and the comparable-sale tensor |
+| 3 | `12_p2_vendor_dd.py`, `13_p2_challenger.py`, `14_p2_attention.py` | vendor due diligence; B0, B1 and C1; C2 |
+| 4 | `15_p2_eval.py` | every accuracy table, the 200-draw bootstrap, tiers and disparity; writes the evaluation frame |
+| 5 | `23_p2_service_reference.py`, `24_p2_service_benchmark.py` | the PSI reference and back-test; service latency |
+| 6 | `25_p2_exante_tiers.py`, `26_p2_robustness.py`, `27_p2_disclosure_screen_check.py`, `28_p2_sensitivity_checks.py` | the checks of §9 (after step 4; `28` also needs step 3) |
+| 7 | `29_p2_screened_rerun.sh` | re-runs `10` to `15`, `23`, `25` and `26` in a copy of the project without the 12 states; written for zsh and BSD `sed` (macOS) |
+| 8 | `19_figures_p2.py` | the figures |
+
+What does not reproduce exactly, and one modelling detail:
+
+- **C2 is trained on Apple's MPS device when one is present, otherwise on CPU.** Seeds are fixed, but the fitted
+  network is not identical across devices, so C2 and C3 figures can move in the last digit on a re-run.
+- **B1's state effects.** The hedonic regression has a constant and an indicator for every training state, which are
+  collinear; the fit is the minimum-norm least-squares solution (the statsmodels default). Fitted values in training
+  states do not depend on that choice. A hold-out state has no indicator, so its B1 value uses the constant alone,
+  which under this solution is close to the average of the state effects. B1 is not reported for the hold-out states
+  in this report.
+- **Row order.** The sample is extracted with DuckDB's insertion order not preserved, and the saved working tables fix
+  it; a fresh extract can order rows differently, which changes LightGBM's row sampling slightly.

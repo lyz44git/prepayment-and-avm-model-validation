@@ -52,8 +52,8 @@ shapes every design choice below.
 | Check | Result |
 |---|---|
 | Rate proxy vs Vendor A "recorded" rate, stayers whose lien is the purchase lien (n = 3,941,387) | median spread 0.00 pp, MAE 0.146 pp, corr 0.935; 30-year fixed conventional (n = 2,193,177): MAE 0.027 pp, corr 0.995 |
-| Is Vendor A's rate a recorded note rate? | **No.** It equals PMMS of the lien month for 30-year fixed conventional liens (MAE 0.018 pp, corr 0.996) |
-| Stayers who refinanced before 2022 | 6,195,652 (61% of stayers with a lien). For them the purchase-month proxy is off by median −1.69 pp (MAE 2.06 pp). Large measurement error for these owners, so the gap coefficient is expected to be attenuated. "Min PMMS since purchase" has a smaller error for them (MAE 0.79 pp) but no correlation with the vendor rate (0.00), so it does not rank them either; the comparison is against the vendor field, on stayers only |
+| Is Vendor A's rate a recorded note rate? | **No.** For 30-year fixed conventional liens it tracks PMMS of the lien month within 0.02 pp (MAE 0.018 pp, corr 0.996), so it looks modelled rather than recorded |
+| Stayers who refinanced before 2022 | 6,195,652 (61% of stayers with a usable rate in the purchase-lien and pre-window-refinance groups). For them the purchase-month proxy is off by median −1.69 pp (MAE 2.06 pp). Large measurement error for these owners, so the gap coefficient is expected to be attenuated. "Min PMMS since purchase" has a smaller error for them (MAE 0.79 pp) but no correlation with the vendor rate (0.00), so it does not rank them either; the comparison is against the vendor field, on stayers only |
 | Self-built repeat-sales index vs FHFA (CA) | annual-change correlation 0.88; 5-year 0.95; 2006-07→2012-01 −41.3% vs FHFA −40.9%; 2000→2006 boom understated (+119% vs +145%); the two indices diverge before 1998 |
 | Owner-change confirmation of sales | 89.1% of sale events vs 3.1% of non-events |
 
@@ -136,25 +136,34 @@ Each row of the sensitivity table changes one assumption (`sensitivity_lockin.cs
 | Baseline | 1.020 | 0.892 |
 | Tenure knots (12, 60, 120, 240) | **0.968** (significant) | 0.882 |
 | 2022-05..2023-06 only | 1.025 | 0.866 |
-| 2023-07..2024-06 only | 1.013 (s.e. 0.30) | 0.927 |
+| 2023-07..2024-06 only | 1.013 (s.e. 0.024) | 0.927 |
 | Case-control seed 1 | 1.016 | 0.890 |
 | Note rate = cohort median recorded rate | 1.049 | 0.976 (n.s.) |
 | Sale requires owner surname change | 1.024 | n/a |
+
+Two rows need a note. *The 2023-07..2024-06 window* has twelve calendar months, one of each, so the national rate
+and its three-month change are exact combinations of the month indicators and the design is short of full rank by
+two (rank 78 of 80 columns). The fit behind `sensitivity_lockin.csv` then reports a standard error of 0.30 for the
+sale coefficient, which is an artefact of that design. Refitted without the two rate terms, which the month
+indicators absorb in a twelve-month window, the gap coefficients are the same to twelve decimal places and their
+standard errors are 0.024 (sale) and 0.035 (new lien) (`scripts/09b_p1_window_rank.py`,
+`r7_stability_window_rank.csv`, added 2026-12-03). *The cohort median recorded rate* is the median over all
+properties in the universe with no event to 2025-06, hold-out states included, so that row uses records from
+outside the training sample; it is a sensitivity row and enters no model.
 
 **Interpretation.**
 - *Refinance / new-lien sensitivity.* A higher market rate relative to the owner's purchase-cohort rate lowers
   the hazard by about 9% per percentage point. That is robust to tenure specification, sub-period and sampling;
   it attenuates under the cohort-median rate proxy.
 - *Sale-side lock-in is not identified in this design.* Its sign flips with the tenure-spline knots. Purchase
-  month fixes both tenure and the cohort rate (the age–period–cohort problem), and the 2023-07..2024-06
-  sub-period has almost no rate variation (s.e. 0.30).
+  month fixes both tenure and the cohort rate (the age–period–cohort problem). In neither sub-period is the odds
+  ratio distinguishable from 1 (1.025, s.e. 0.022; 1.013, s.e. 0.024).
 - *The large literature lock-in effect.* [Fonseca and Liu (2024)](https://doi.org/10.1111/jofi.13398) estimate it from individual credit records, with each
   borrower's rate estimated from loan balance, term and payment and with variation in the timing of origination. The
   proxy here assigns a market rate by purchase cohort, and the sale-side estimate changes sign across specifications.
   The finding is reported as a limitation, not hidden.
 - *Market-rate level vs turnover.* The market-rate level has a strong negative association with turnover
-  (−14% odds per pp). It is identified from 2022–25 time variation and may absorb other macro conditions; it is
-  the effect the stress test uses.
+  (−14% odds per pp). It is identified from the 26 training months, 2022-05 to 2024-06 (odds ratio 0.861), and may absorb other macro conditions; it is the effect the stress test uses, and a scenario rate change also moves the rate gap and the 3-month change.
 
 **Inference across months.** The standard errors above cluster by county, but the PMMS level and
 other market terms vary only by month, with about 26 training months. Refitting M1 with two-way (county × month)
@@ -191,14 +200,15 @@ clustered standard errors and a leave-one-month-out jackknife (`scripts/34_p1_in
 - **Time-series benchmarks** for monthly pool CPR (scripts/22). A flat forecast matches the logit's out-of-time
   error (0.42 vs 0.43 pp) but not its shape (logit r = 0.90). The logit rescaled each month by its trailing
   three-month actual ÷ predicted ratio reaches 0.30 pp (r = 0.83); the best rolling one-month-ahead benchmark, ARX(1)
-  with PMMS, reaches 0.31 pp (r = 0.64). With a two-month lag in the recalibration (to match recording lag) the error
-  is 0.30 pp (r = 0.85), so the conclusion does not depend on the lag. Rescaling sales and new liens separately, each by
+  with PMMS, reaches 0.31 pp (r = 0.64). With a two-month lag in the recalibration (to match recording lag) the error is 0.29 pp (r = 0.85), so the conclusion does not depend on the lag. The lagged back-test uses the final labels, however: a later sale replaces an earlier new lien, and the new-lien date is the latest lien, so real-time recalibration is not verified, and both rules push recorded new liens toward the end of the window. Rescaling sales and new liens separately, each by
   its own trailing ratio at the same two-month lag, gives 0.27 pp out of time and 0.33 pp in the hold-out states, against
   0.29 and 0.32 for the pool rescaling (`r6_recalibration_by_cause.csv`). The pool rescaling fixes the combined rate, not the split:
   out of time it leaves 1.16 predicted sales and 0.78 new liens per recorded one, against 1.04 and 0.92 when each exit
   is rescaled by its own ratio, so a forecast of new liens alone is not supported (F2 stays open).
 - **Illustrative cash-flow valuation** (scripts/21). A pass-through pool of 539,120 imputed loans (WAC 4.25%,
-  WAM 237 months) discounted at a flat 5.88%: base price 85.7; effective duration 6.80 when prepayment responds to
+  WAM 237 months) discounted at a flat 5.88%. The prepayment speed is the count-based pool rate of §6, in which
+  every property has the same weight, applied to the balance of every purchase-month cohort; a balance-weighted
+  speed is not computed, the balances being imputed from purchase prices. Results: base price 85.7; effective duration 6.80 when prepayment responds to
   rates against 6.21 when it is held fixed (±100 bp), and convexity 36 against 65. At +200 bp the champion and
   challenger prices differ by about one point (74.8 vs 75.7).
 
@@ -221,9 +231,15 @@ were refitted with the same design, sample draw and early stopping, and scored o
 - **The champion does not lean on later sales.** Every logit AUC and level moves by 0.003 or less, the new-lien
   lock-in odds ratio stays at 0.89, the equity coefficients move within a tenth of a standard error, and the
   out-of-time pool-CPR error is 0.43 points either way (`r5_asof_index_summary.json`).
-- **LightGBM moves more.** Its in-sample new-lien AUC falls from 0.704 to 0.687, so part of its in-sample edge on new
-  liens came from the revised index; its sale AUC is unchanged (0.704 / 0.706), and its hold-out-state calibration
-  shifts in both directions. The champion decision does not change.
+- **LightGBM moves more, and the in-sample change is the number of trees.** Its in-sample new-lien AUC is 0.687
+  against 0.704. The refit re-ran early stopping, which stopped at 68 new-lien trees against 96 in the published fit
+  (sale: 131 against 125), and in-sample AUC rises with the number of trees. Holding each in turn
+  (`scripts/37b_p1_asof_index_trees.py`, `r7_asof_index_fixed_trees.csv`, added 2026-12-03): with 96 trees the as-of
+  index gives 0.703, and with 68 trees the published index gives 0.687. The index moves the in-sample AUC by 0.001;
+  the number of trees accounts for the rest. Its sale AUC is unchanged (0.704 / 0.706). Its hold-out-state
+  calibration shifts in both directions, and that does come from the index: with either tree count, sale predicted ÷
+  actual in the hold-out states out of time is 0.90 on the published index and 1.05 to 1.06 on the as-of one. The
+  champion decision does not change.
 
 ## 6. Stress test (`stress_summary.csv`, `stress_paths.csv`, Fig. 6)
 
@@ -274,7 +290,7 @@ changes no level by more than 0.02 points and no change against the base by more
 | F1 | High | Open (accepted limitation) | Loan at risk unobserved for event properties; the household record for sold homes is the buyer's | Symmetric pre-window covariates only; property-level termination framed as a prepayment proxy; loan-level data needed for production |
 | F2 | High | **Open** | New-lien hazard under-predicted OOT by 30% (logit) and 26% (LightGBM) (PSI 0.275), in every out-of-time month. Two parts: a gap that pre-dates the rate dip (0.80 in 2024-01..06 for the specification refitted through 2023-12, `remediation/step2_selection_validation.csv`; 0.815 in 2024-07..08 for the published model) and a widening to 0.68 from September 2024 (`r4_f2_by_month.csv`). Recorded new first liens per sale rose from 0.57 to 0.86. The share of sales with a buyer lien recorded at any time from the month before the sale stayed at 0.72–0.73; within one month of the sale it rose from 0.62 to 0.70 (`r4_f2_summary.json`). Both are checks on purchase liens and cannot rule out a change in how new liens without a sale are recorded | §9: lagged rate terms were not supported on the validation months, and monthly re-estimation leaves predicted ÷ actual at 0.71. Trailing three-month recalibration (pool-CPR MAE 0.43 → 0.30 pp) is the monitoring control |
 | F3 | Medium | Open | Sale lock-in coefficient not identified (sign flips across tenure specifications) | Do not use it for decisions; needs loan-level note rates or an exogenous rate shifter |
-| F4 | Medium | Open | Rate proxy is attenuated for the 61% of stayers who refinanced before 2022 | Regression-calibration sensitivity reported; loan-level rate history needed |
+| F4 | Medium | Open | Rate proxy is attenuated for the 61% of stayers with a usable rate whose lien is a refinancing before 2022 | Regression-calibration sensitivity reported; loan-level rate history needed |
 | F5 | Medium | Open | M2 monotone constraints impose a lock-in sign the data do not support for sales | Keep M1 as champion; report M2 constrained and unconstrained in future |
 | F6 | Low | Closed | Unseen-state default in M1 over-predicted hold-out sales by 27% | Training-share-weighted state effect (now 1.02) |
 | F7 | Low | Closed | Exposure-biased 12-month cumulative backtest | Replaced by the roll-forward backtest |
@@ -332,6 +348,9 @@ No rate term lowered validation log loss, so the plan's default S1 was kept.
 | S1, re-estimated each month | 0.430 | 0.911 | 0.71 | 1.04 |
 | S0 + trailing three-month recalibration (§5.6) | 0.30 | 0.83 | — | — |
 
+- The two tables weight differently: `step3_4_cpr_backtest.csv` gives each month the same weight and
+  `step3_eval_fixed_origin.csv` and `step4_eval_walkforward.csv` each property-month. The predicted ÷ actual ratios
+  differ by 0.001 or less between them (new lien, S1 re-estimated: 0.7050 and 0.7054); the table shows the second.
 - Dropping log appreciation costs nothing: out-of-time AUC moves by less than 0.001 for either cause.
 - Hold-out states (spatial out of time) behave the same: S1 at fixed origin has pool-CPR MAE 0.60 pp, r 0.90 and
   new-lien predicted ÷ actual 0.64; re-estimated monthly, 0.60 pp, r 0.91 and 0.64, as for S0.
@@ -381,7 +400,7 @@ Full citations are in `docs/references.md`.
 - **Why the refinance forecast fails (F2).** [Berger et al. (2021)](https://doi.org/10.1257/aer.20181857) show that past rates shape the
   incentives households face when rates fall, and [Andersen et al. (2020)](https://doi.org/10.1257/aer.20180865) show that households
   differ in how quickly they act on them. The training months do contain owners who look in the money: by the
-  purchase-cohort proxy, 1,146,780 property-months were at least 1 pp below the market rate (`empirical_hazard_by_gap.csv`),
+  purchase-cohort proxy, 1,146,780 property-months had a cohort rate at least 1 pp above the market rate (`empirical_hazard_by_gap.csv`),
   but their monthly new-lien rate was only about 5% higher than that of owners near the money (0.138% against 0.132%). The proxy measures the incentive poorly
   (F4, F8), and the logit already under-predicted new first liens before the September 2024 dip, with the shortfall
   widening after it (§7, `r4_f2_by_month.csv`). The shortfall therefore cannot be attributed to the rate decline alone;
@@ -389,3 +408,33 @@ Full citations are in `docs/references.md`.
 - **Heterogeneity.** [Stanton (1995)](https://doi.org/10.1093/rfs/8.3.677) and [Deng et al. (2000)](https://doi.org/10.1111/1468-0262.00110) build borrower heterogeneity into prepayment; ignoring it
   biases prepayment estimates in Deng et al. The model here has none, and the vendor rate field is a market-rate lookup
   rather than the loan's rate (F8), so both the incentive and its heterogeneity are measured poorly.
+
+## Reproduce
+
+These scripts read the licensed working tables (`data_work/`, set by `MVAL_WORK`) and cannot run from a clone. The
+order is given so that the code can be read in sequence; the tables they write are in `reports/p1/`.
+
+| Step | Scripts | What it does |
+|---|---|---|
+| 1 | `05_build_hpi.py`, `05b_validate_hpi.py` | the repeat-sales index by state and its comparison with the FHFA index |
+| 2 | `06_p1_universe.py`, `07_p1_rate_validation.py` | the properties, their events and the check of the rate proxy |
+| 3 | `08_p1_models.py` | the property-month panel (4% sample), M0, M1 and M2, and their first evaluation |
+| 4 | `09_p1_analysis.py`, then `36_p1_eval_reconcile.py` once | the unseen-state fix, back-tests, sensitivity rows and PSI; every metric recomputed from the final predictions |
+| 5 | `16_p1_stress.py`, `17_p1_cum12.py`, `21_p1_cashflow_valuation.py` (after `16`), `22_p1_ts_benchmark.py` | §6, §5.3 and §5.6 |
+| 6 | `31_p1_remediation.py`, `32_p1_ltv_diagnostic.py` | §9; `31` stops if the plan's hash or the published model is not reproduced |
+| 7 | `34_p1_inference.py`, `35_p1_f2_by_month.py` (after `31`), `37_p1_asof_index.py`, `38_p1_sensitivity_checks.py` | the checks of 2026-11-19 |
+| 8 | `09b_p1_window_rank.py`, `37b_p1_asof_index_trees.py` (after `37`) | the checks of 2026-12-03 |
+| 9 | `18_figures_p1.py`, `33_figures_remediation.py` | the figures |
+
+What a re-run does not reproduce exactly:
+
+- **Row order.** The universe is read with DuckDB's insertion order not preserved. Script `08` saves the panel, and
+  every later script that reads the saved panel reproduces the published numbers (`31` checks the logit to 10⁻⁶, `37b`
+  the LightGBM AUCs exactly). A panel rebuilt from the universe can order its rows differently, and the 10% draw of
+  non-events and LightGBM's row sampling both follow row position. The logit then draws a different 10%, as another
+  seed would (§5.4), and LightGBM's AUCs on two builds of the as-of panel differ by up to 0.004 in the hold-out
+  states (`r7_asof_index_fixed_trees.csv`, column `auc_in_r5_table`).
+- **Published values written into later scripts.** `31` and `35` compare with published figures typed into the
+  script, and `21` asserts the pool of 564,732 properties; these have to be updated if the panel is rebuilt.
+- **Macro series.** The mortgage-rate survey and the 10-year Treasury yield are read from FRED files downloaded on
+  2026-11-05 (`data_external/fred`, not in this repository). Neither series is revised after publication.

@@ -85,6 +85,7 @@ print("reproduction of accuracy_by_price_tier_oot.csv: max |MdAPE diff|", float(
       "max |median ratio diff|", float((chk.median_ratio - chk.median_ratio_old).abs().max()), f"({time.time()-t0:.0f}s)")
 
 # ---------------------------------------------------------------- (b) within-tier disparity with county-cluster bootstrap
+assert o.fips5.notna().all()                                  # a missing county would get code -1 and the last county's weight
 cty, cty_u = pd.factorize(o.fips5); o["cty"] = cty; G = len(cty_u)
 rng = np.random.default_rng(SEED)
 W = np.stack([np.bincount(rng.choice(G, G, replace=True), minlength=G) for _ in range(B)]).astype(np.int64)

@@ -1,0 +1,76 @@
+{
+ "P1": {
+  "rule": "exit dollars of the book at T, M1, realised macro, 24 months: forecast / recorded within 0.85-1.15 at >= 6 of 8 origins",
+  "ratios": {
+   "2009-12": 3.2943,
+   "2011-12": 1.21,
+   "2013-12": 0.8442,
+   "2015-12": 0.8345,
+   "2017-12": 0.8927,
+   "2019-12": 1.1638,
+   "2021-12": 1.1089,
+   "2023-12": 1.2287
+  },
+  "within": 2,
+  "origins": 8,
+  "passed": false,
+  "beside_the_rule": {
+   "R0_run_rate_within": 2,
+   "mean_abs_log_M1": 0.28845424058977903,
+   "mean_abs_log_R0": 0.22989946729957839
+  }
+ },
+ "P2": {
+  "rule": "US new-loan dollars, V2 (a) reconciled, 24 months: forecast / actual within 0.75-1.25 at >= 6 of 8 origins",
+  "reconciliation": "MinT",
+  "ratios": {
+   "2009-12": 0.8959,
+   "2011-12": 0.8906,
+   "2013-12": 0.7385,
+   "2015-12": 0.6923,
+   "2017-12": 0.8784,
+   "2019-12": 0.7822,
+   "2021-12": 0.9957,
+   "2023-12": 0.7724
+  },
+  "within": 6,
+  "origins": 8,
+  "passed": true
+ },
+ "P3": {
+  "rule": "estimated balance at T+24, M1 with V2 (a) reconciled, realised macro: forecast / recorded within 0.90-1.10 at >= 6 of 8 origins",
+  "reconciliation": "MinT",
+  "ratios": {
+   "2009-12": 0.7712,
+   "2011-12": 0.9304,
+   "2013-12": 0.9035,
+   "2015-12": 0.8796,
+   "2017-12": 0.9694,
+   "2019-12": 0.8766,
+   "2021-12": 0.9642,
+   "2023-12": 0.8692
+  },
+  "within": 4,
+  "origins": 8,
+  "passed": false
+ },
+ "P4": {
+  "rule": "12-month US dollars, 57 origins: V2 (a) mean absolute log error below N1 and E1, and two-sided DM vs the better p < 0.05",
+  "reconciliation": "MinT",
+  "mean_abs_log_error": {
+   "E1": 0.11510944391149623,
+   "N1": 0.14206525824778554,
+   "N2": 0.1522886282453307,
+   "V2a": 0.1577334063875702,
+   "V2b": 0.15757468502206928
+  },
+  "better_benchmark": "E1",
+  "dm": {
+   "mean_d": 0.04262396247607401,
+   "stat": 1.4421061744917298,
+   "p": 0.15484206848772952
+  },
+  "passed": false
+ },
+ "reconciliation_adopted": "MinT"
+}

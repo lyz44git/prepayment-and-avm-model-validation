@@ -2,7 +2,8 @@
 #   docker build -f service/Dockerfile -t valuation-service .
 # Run with the model mounted read-only (the model file is git-ignored and never baked into the image):
 #   docker run -p 8000:8000 -v "$PWD/data_work/p2/c1_gbm.txt:/models/c1_gbm.txt:ro" valuation-service
-# NOTE: written but not built or run locally (Docker is not installed on the development machine).
+# The image is built, and the service tests are run inside it, on every push (.github/workflows/tests.yml):
+#   docker run --rm valuation-service python -m pytest service/tests -q -p no:cacheprovider
 FROM python:3.13-slim
 
 # LightGBM needs the OpenMP runtime on Debian-based images

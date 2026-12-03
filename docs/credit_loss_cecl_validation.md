@@ -520,7 +520,7 @@ Full citations are in `docs/references.md`.
 - **Estimator.** The charge-off and payoff hazards are cause-specific discrete-time hazards estimated as logits, the
   approach of [Shumway (2001)](https://doi.org/10.1086/209665) and [Campbell, Hilscher, and Szilagyi (2008)](https://doi.org/10.1111/j.1540-6261.2008.01416.x).
 - **Why the level fails out of time.** [Rajan, Seru, and Vig (2015)](https://doi.org/10.1016/j.jfineco.2014.09.012) link the failure of a default model to lenders'
-  changing use of soft information after securitization. Here, too, forecasts deteriorate across cohorts (§5, §11),
+  changing use of soft information as securitization grew: a model fitted when it was low under-predicts defaults when it is high. Here, too, forecasts deteriorate across cohorts (§5, §11),
   but the SBA data do not observe soft information, so they do not identify why the cohorts changed. [Demyanyk and Van
   Hemert (2011)](https://doi.org/10.1093/rfs/hhp033) document vintage effects in loan quality after controlling for observables; the approval-era effects
   here are a conditional analogue.
@@ -531,16 +531,14 @@ Full citations are in `docs/references.md`.
 - **Machine learning.** [Fuster et al. (2022)](https://doi.org/10.1111/jofi.13090) study machine-learning default models
   in mortgage lending. Here LightGBM ranks better than the logit and over-predicts less out of time (2.43 against 2.79,
   §4), but it still fails the calibration rule, so it does not address the level failure.
-- **Policy regimes.** The 2020–21 payment relief broke the estimated link between unemployment and write-offs (§7),
-  the forecast risk when policy changes loan payments that [Lucas (1976)](https://doi.org/10.1016/S0167-2231(76)80003-6) warns of; the size of the relief overlay is a
+- **Policy regimes.** During the 2020–21 payment relief the unemployment-based forecast over-predicted write-offs (§7). SBA's payments on borrowers' behalf are a plausible explanation, but this study does not identify their effect; [Lucas (1976)](https://doi.org/10.1016/S0167-2231(76)80003-6) makes the general point that a relation estimated under one policy need not hold under another; the size of the relief overlay is a
   modelling judgement, not an estimate of how borrowers or lenders responded.
 - **Research practice.** The plan hashed before fitting, the deviations log and the reporting of failed rules are this
   study's response to the transparency [Harvey (2017)](https://doi.org/10.1111/jofi.12530) calls for; the adaptive design across rounds (§11) is the risk he
   warns about.
 - **Guidance.** The report follows the structure of the 2011 model risk guidance (SR 11-7), since replaced by SR 26-2 /
   OCC Bulletin 2026-13 (April 2026). The lifetime-loss
-  framing follows ASU 2016-13; the reversion beyond the scenario period is a choice the 2023 interagency policy
-  statement on allowances leaves to management.
+  framing follows ASU 2016-13; beyond the reasonable and supportable forecast period the 2023 interagency policy statement on allowances requires reversion to historical loss information or a proxy, and leaves the method to management; reverting the macro inputs over four quarters is this study's choice.
 
 ## Reproduce
 
@@ -548,3 +546,11 @@ Everything here runs from public data: `scripts/00_download_sba.sh` (SBA 7(a) fi
 then scripts 40–47 in order; the robustness checks are scripts 42e and 48–59. `scripts/40_p3_build.py` applies the
 L15 input checks; set `LEGACY_FILTERS = True` there to rebuild the loan table exactly as for the published tables. The
 aggregate tables behind the reported results are in `reports/p3/`.
+
+Two things to know before rebuilding on other data. The loan identifier is a row number over a sort key (approval
+date, amount, term, state and a hash of borrower name and street) that is not unique: 758 groups of modelled loans,
+1,543 loans, tie on it, and the query does not fix their order. The 5% sample of non-event months is keyed on the
+identifier, so a rebuild can swap the identifiers of tied loans and move a few loan-months in or out of the sample;
+the key is to be made unique at the next data rebuild, which will change the sample. And the data date sits in three
+places that have to change together: the file name in `scripts/40_p3_build.py` (`asof_260930`), the last month `W1`
+in `src/mval/p3.py`, and the charge-off date cap in `scripts/40_p3_build.py` (`DATE '2026-09-30'`).

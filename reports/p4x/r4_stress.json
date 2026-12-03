@@ -1,0 +1,70 @@
+{
+ "rule": "docs/loan_book_followup_round4.md, Part F",
+ "states": [
+  "AL",
+  "AR",
+  "AZ",
+  "CA",
+  "CO",
+  "CT",
+  "FL",
+  "GA",
+  "IA",
+  "IL",
+  "IN",
+  "KY",
+  "LA",
+  "MD",
+  "MI",
+  "MN",
+  "MO",
+  "NC",
+  "ND",
+  "NE",
+  "NH",
+  "NJ",
+  "NV",
+  "NY",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "SC",
+  "SD",
+  "TN",
+  "VA",
+  "WA",
+  "WI"
+ ],
+ "share_of_loans": 0.7999,
+ "state_quarters_with_no_loan": 0,
+ "panel_quarters": [
+  "2002Q1",
+  "2025Q1"
+ ],
+ "same_sign": true,
+ "both_intervals_exclude_zero": true,
+ "total_mal": {
+  "all": [
+   0.1124,
+   0.1113
+  ],
+  "downturn origins": [
+   0.209,
+   0.2509
+  ]
+ },
+ "state_mal": {
+  "all": [
+   0.1577,
+   0.1573
+  ],
+  "downturn origins": [
+   0.2437,
+   0.2766
+  ]
+ },
+ "dm_p_total": 0.9677,
+ "adjusted_is_better": false,
+ "elasticity_used_for_a_scenario_range": false
+}

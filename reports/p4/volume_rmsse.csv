@@ -1,0 +1,121 @@
+measure,method,recon,level,rmsse
+count,E1,BU,US,0.6958863496240446
+count,E1,BU,cell,0.7221121938955777
+count,E1,BU,division,0.6714305494391583
+count,E1,BU,processing group,0.7183736380789868
+count,E1,MinT,US,0.6831533003713129
+count,E1,MinT,cell,0.7145515282324111
+count,E1,MinT,division,0.6612556015741655
+count,E1,MinT,processing group,0.7076442972075832
+count,E1,base,US,0.7060757594740881
+count,E1,base,cell,0.7221121938955777
+count,E1,base,division,0.6675224167842363
+count,E1,base,processing group,0.7225664082658105
+count,N1,BU,US,0.8139550615321662
+count,N1,BU,cell,0.8902866219701131
+count,N1,BU,division,0.7961323647984532
+count,N1,BU,processing group,0.8857742914267114
+count,N1,MinT,US,0.8139550615321662
+count,N1,MinT,cell,0.8902866219701131
+count,N1,MinT,division,0.7961323647984532
+count,N1,MinT,processing group,0.8857742914267114
+count,N1,base,US,0.8139550615321662
+count,N1,base,cell,0.8902866219701131
+count,N1,base,division,0.7961323647984532
+count,N1,base,processing group,0.8857742914267114
+count,N2,BU,US,0.7908157846235266
+count,N2,BU,cell,0.7922998198331092
+count,N2,BU,division,0.730778617462375
+count,N2,BU,processing group,0.8343746786486382
+count,N2,MinT,US,0.7845098101755922
+count,N2,MinT,cell,0.7887187415224028
+count,N2,MinT,division,0.7271392258836511
+count,N2,MinT,processing group,0.8285529310571719
+count,N2,base,US,0.7794580484646065
+count,N2,base,cell,0.7922998198331092
+count,N2,base,division,0.7258972182826963
+count,N2,base,processing group,0.8326259046278183
+count,V2a,BU,US,0.734948883517863
+count,V2a,BU,cell,0.8697518200498757
+count,V2a,BU,division,0.7088483818500592
+count,V2a,BU,processing group,0.8699688764015512
+count,V2a,MinT,US,0.7087984677416217
+count,V2a,MinT,cell,0.82075406808289
+count,V2a,MinT,division,0.6978417171874299
+count,V2a,MinT,processing group,0.8049827875720178
+count,V2a,base,US,0.7088982631512382
+count,V2a,base,cell,0.8697518200498757
+count,V2a,base,division,0.7449676998668275
+count,V2a,base,processing group,0.818995118082007
+count,V2b,BU,US,0.7420770623683195
+count,V2b,BU,cell,0.8586209499387459
+count,V2b,BU,division,0.7150241166047403
+count,V2b,BU,processing group,0.8747631111367575
+count,V2b,MinT,US,0.7151271742088074
+count,V2b,MinT,cell,0.8114449508286702
+count,V2b,MinT,division,0.6985536559049229
+count,V2b,MinT,processing group,0.8172200387720188
+count,V2b,base,US,0.6983159507504626
+count,V2b,base,cell,0.8586209499387459
+count,V2b,base,division,0.7263867212323876
+count,V2b,base,processing group,0.8229303390713885
+dollars,E1,BU,US,1.4217449281171353
+dollars,E1,BU,cell,1.0361554529048111
+dollars,E1,BU,division,1.3546558310314023
+dollars,E1,BU,processing group,1.027534944775793
+dollars,E1,MinT,US,1.4074986869385797
+dollars,E1,MinT,cell,1.0328613206459336
+dollars,E1,MinT,division,1.3494527483704304
+dollars,E1,MinT,processing group,1.016630657496211
+dollars,E1,base,US,1.454654401300326
+dollars,E1,base,cell,1.0361554529048111
+dollars,E1,base,division,1.3483793946614242
+dollars,E1,base,processing group,1.0530745862360058
+dollars,N1,BU,US,1.6537990579656716
+dollars,N1,BU,cell,1.2513957449114266
+dollars,N1,BU,division,1.5992103427305242
+dollars,N1,BU,processing group,1.2214878665947926
+dollars,N1,MinT,US,1.6537990579656716
+dollars,N1,MinT,cell,1.2513957449114266
+dollars,N1,MinT,division,1.5992103427305242
+dollars,N1,MinT,processing group,1.2214878665947926
+dollars,N1,base,US,1.6537990579656716
+dollars,N1,base,cell,1.2513957449114266
+dollars,N1,base,division,1.5992103427305242
+dollars,N1,base,processing group,1.2214878665947926
+dollars,N2,BU,US,1.7187939928672364
+dollars,N2,BU,cell,1.0921768480246823
+dollars,N2,BU,division,1.5046848311578036
+dollars,N2,BU,processing group,1.175141249465844
+dollars,N2,MinT,US,1.7111199149758256
+dollars,N2,MinT,cell,1.0901658315907
+dollars,N2,MinT,division,1.4985064483982422
+dollars,N2,MinT,processing group,1.172495467352885
+dollars,N2,base,US,1.6980706143505073
+dollars,N2,base,cell,1.0921768480246823
+dollars,N2,base,division,1.494315474303302
+dollars,N2,base,processing group,1.172451882280694
+dollars,V2a,BU,US,1.7030602727406599
+dollars,V2a,BU,cell,1.1747263249336726
+dollars,V2a,BU,division,1.5249017402785623
+dollars,V2a,BU,processing group,1.2010390205901864
+dollars,V2a,MinT,US,1.6487840143935737
+dollars,V2a,MinT,cell,1.1431263140729155
+dollars,V2a,MinT,division,1.476712705009587
+dollars,V2a,MinT,processing group,1.1498936674097815
+dollars,V2a,base,US,1.6180494729020236
+dollars,V2a,base,cell,1.1747263249336726
+dollars,V2a,base,division,1.5430296427896306
+dollars,V2a,base,processing group,1.1268752583020623
+dollars,V2b,BU,US,1.7642603056906514
+dollars,V2b,BU,cell,1.1670763428234205
+dollars,V2b,BU,division,1.5653995752257592
+dollars,V2b,BU,processing group,1.2128453347542085
+dollars,V2b,MinT,US,1.7016288360085228
+dollars,V2b,MinT,cell,1.139147837830391
+dollars,V2b,MinT,division,1.5132722298902612
+dollars,V2b,MinT,processing group,1.168648483571337
+dollars,V2b,base,US,1.6623172989907307
+dollars,V2b,base,cell,1.1670763428234205
+dollars,V2b,base,division,1.5772353922043278
+dollars,V2b,base,processing group,1.1354328464546262

@@ -17,3 +17,4 @@ scikit-learn>=1.6.1
 shap>=0.54.1
 torch>=2.12.0
 uvicorn>=0.34
+statsforecast>=2.0   # loan-book study: exponential smoothing benchmark

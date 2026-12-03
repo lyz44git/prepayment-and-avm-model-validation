@@ -1,0 +1,26 @@
+{
+ "rule": "lowest mean absolute log error of 24-month exit dollars over the fifteen December origins; B kept unless beaten by more than 0.02",
+ "payoff": {
+  "chosen": "CRAh",
+  "mean_abs_log_exit_24m_dev": {
+   "B": 0.23806,
+   "CR": 0.22927,
+   "CRA": 0.23063,
+   "CRAh": 0.18471,
+   "ER": 0.21272,
+   "R0 run rate": 0.21968,
+   "RC": 0.18908,
+   "RCh": 0.18936
+  },
+  "within_0.85_1.15_dev": {
+   "B": 6,
+   "CR": 7,
+   "CRA": 9,
+   "CRAh": 9,
+   "ER": 7,
+   "R0 run rate": 4,
+   "RC": 8,
+   "RCh": 7
+  }
+ }
+}

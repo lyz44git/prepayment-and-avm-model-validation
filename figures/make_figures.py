@@ -1,6 +1,6 @@
 """Figures 1 to 9 of the README, drawn from the tables in reports/ with the helpers in figures/figstyle.py.
 
-Usage: python figures/make_figures.py   (writes figures/figure0 to figure9 as .png and .svg, and *-dark.svg for dark mode)
+Usage: python figures/make_figures.py   (writes figures/figure0 to figure13 as .png and .svg, and *-dark.svg for dark mode)
 """
 import math
 import re
@@ -670,13 +670,16 @@ def figure0():
     auc, lvl = e3.loc[("out of time 2020-26", "M1 logit"), "auc"], e3.loc[("out of time 2020-26", "M1 logit"), "pred_over_actual"]
     e1 = csv(P1 + "eval_monthly_hazard_final.csv").set_index(["cause", "split", "model"]).pred_over_actual
     a2 = csv(P2 + "accuracy_oot_own_coverage.csv").set_index("estimator")
+    bk = csv(P4X + "r3_book_summary.csv").query("set == 'all 29'").set_index("method").within
     cards = [("Write-offs and loss", "SBA 7(a) small-business loans", f"Ranking: AUC {auc:.2f}", f"Write-offs {lvl:.1f}× actual"),
+             ("How large the book will be", "SBA 7(a) balance in two years", f"Recent lending: {int(bk['hazards + C1'])} of 29",
+              f"Macro model: {int(bk['hazards + V2a'])} of 29"),
              ("How long loans stay", "Home sales and new mortgages", f"Sales {e1[('sale', 'oot', 'm1')]:.2f}× actual",
               f"New liens {e1[('new_lien', 'oot', 'm1')]:.2f}× actual"),
              ("What collateral is worth", "Vendor and model home values", f"Blend error {100 * a2.loc['C3 blend (C1+C2)', 'MdAPE']:.1f}%",
               "Error rose; PSI quiet")]
-    fig = plt.figure(figsize=(7.6, 2.55), dpi=300); ax = fig.add_axes([0.005, 0.005, 0.99, 0.99])
-    ax.set_xlim(0, 30); ax.set_ylim(0, 10); ax.axis("off")
+    fig = plt.figure(figsize=(10.0, 2.55), dpi=300); ax = fig.add_axes([0.005, 0.005, 0.99, 0.99])
+    ax.set_xlim(0, 39.9); ax.set_ylim(0, 10); ax.axis("off")
     card, edge = mix(BG, PALE, 0.85), mix(PALE, GREY, 0.35)
     for i, (t, sub, held, missed) in enumerate(cards):
         x0 = 0.3 + i * 9.9
@@ -691,9 +694,9 @@ def figure0():
             ax.text(x0 + 3.15, yy, txt, fontsize=7.8, color=INK, va="center", fontweight="bold")
         ax.annotate("", (x0 + 4.65, 2.3), (x0 + 4.65, 3.45), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=0.9, mutation_scale=9,
                     shrinkA=0, shrinkB=0))   # each input feeds the estimate: one straight arrow per card
-    rbox(ax, 0.3, 0.2, 29.1, 2.0, NAVY, r=0.3)
-    ax.text(15, 1.58, "Lifetime loss estimate", ha="center", va="center", fontsize=9, fontweight="bold", color=ONPILL)
-    ax.text(15, 0.78, "Each input held up on one check and missed on another; checks against outcomes showed how large the misses were.",
+    rbox(ax, 0.3, 0.2, 39.0, 2.0, NAVY, r=0.3)
+    ax.text(19.8, 1.58, "Loss forecast: a loss rate times a balance", ha="center", va="center", fontsize=9, fontweight="bold", color=ONPILL)
+    ax.text(19.8, 0.78, "Each input held up on one check and missed on another; checks against outcomes showed how large the misses were.",
             ha="center", va="center", fontsize=7.3, color=ONPILL)
     save(fig, "figures/figure0.png")
 
@@ -794,9 +797,239 @@ def figure9():
     save(fig, "figures/figure9.png")
 
 
+# ------------------------------------------------------------------ loan book: runoff, new volume, balance
+P4, P4X = "reports/p4/", "reports/p4x/"
+
+
+def band_axis(ax, lo, hi, band, ticks, log=False):
+    if log:
+        ax.set_yscale("log")
+    ax.set_ylim(lo, hi); ax.set_yticks(ticks, [f"{t:g}×" for t in ticks]); ax.minorticks_off()
+    ax.axhspan(band[0], band[1], color=PALE, alpha=0.8, lw=0, zorder=0); ax.axhline(1, color=MUTED, lw=0.8, zorder=1)
+
+
+def origin_axis(ax, org, xlabel, every=1):
+    x = np.arange(len(org))
+    ax.set_xticks(x[::every], [o[:4] for o in org][::every]); ax.set_xlim(-0.5, len(org) - 0.5)
+    ax.set_xlabel(xlabel); clean(ax)
+
+
+def series_dots(ax, org, series, band):
+    """series: (label, values by origin, colour, size). Returns legend items with the count inside the band."""
+    x = np.arange(len(org)); n = len(series); items = []
+    for k, (lab, r, c, sz) in enumerate(series):
+        off = (k - (n - 1) / 2) * 0.2
+        ax.scatter(x + off, r, s=sz, color=c, edgecolor=BG, linewidth=0.8, zorder=4)
+        items.append((f"{lab}: {int(((r >= band[0]) & (r <= band[1])).sum())}/{len(org)}", c, "dot"))
+    return items
+
+
+def p_book_reg(ax, letter, title):
+    b = csv(P4 + "book.csv").query("model == 'M1' and macro == 'realised' and scope == 'US'")
+    org = sorted(b.origin.unique())
+    v = lambda src: b[b.volume == src].set_index("origin").reindex(org).bal24_ratio.to_numpy()
+    r = csv(P4 + "runoff.csv").query("model == 'M1' and macro == 'realised' and horizon == 24 and rate_fill == 'median' and scope == 'all'")
+    rem = r.set_index("origin").reindex(org).remaining_balance_ratio.to_numpy()
+    band = (0.90, 1.10)
+    items = series_dots(ax, org, [("Registered volume model", v("V2a"), NAVY, 44), ("Recorded volume", v("recorded volume"), BLUE, 36),
+                                  ("Existing book only", rem, GREY, 32)], band)
+    band_axis(ax, 0.65, 1.2, band, [0.7, 0.8, 0.9, 1.0, 1.1])
+    origin_axis(ax, org, "Forecast origin (December)"); ax.set_ylabel("Balance 24 months ahead: forecast ÷ recorded")
+    legend(ax, items, loc="lower right", fontsize=7, title="inside the shaded ±10% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_vol_reg(ax, letter, title):
+    e = load(P4 + "volume_rules.json")["P4"]["mean_abs_log_error"]
+    rows_ = [("Exponential smoothing", "E1", GREY), ("Seasonal naive", "N1", GREY), ("Mean of last 12 months", "N2", GREY),
+             ("Macro model, realised path", "V2a", NAVY), ("Macro model, path held", "V2b", BLUE)]
+    hbars(ax, [r[0] for r in rows_], [e[r[1]] for r in rows_], [r[2] for r in rows_], lambda v: f"{v:.3f}")
+    ax.set_xlabel("12-month US new-loan $: mean absolute log error, 57 origins", labelpad=6)
+    panel(ax, letter, title)
+
+
+def p_exit_reg(ax, letter, title):
+    r = csv(P4 + "runoff.csv").query("horizon == 24 and scope == 'all' and rate_fill == 'median'")
+    org = sorted(r.origin.unique())
+    g = lambda q: r.query(q).set_index("origin").reindex(org).exit_ratio.to_numpy()
+    band = (0.85, 1.15)
+    items = series_dots(ax, org, [("Registered hazard model", g("model == 'M1' and macro == 'realised'"), NAVY, 44),
+                                  ("Run rate of the last 24 months", g("model == 'R0 run rate'"), GREY, 34)], band)
+    band_axis(ax, 0.6, 7.5, band, [0.75, 1, 1.5, 2, 3], log=True)
+    v = g("model == 'M1' and macro == 'realised'")[0]
+    ax.annotate(f"{v:.1f}× at Dec 2009", (0 - 0.1, v), xytext=(9, 0), textcoords="offset points", ha="left", va="center", fontsize=7.3,
+                color=ORANGE, fontweight="bold")
+    origin_axis(ax, org, "Forecast origin (December)"); ax.set_ylabel("24-month exit $: forecast ÷ recorded")
+    legend(ax, items, loc="upper right", fontsize=7, title="inside the shaded ±15% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_vol_follow(ax, letter, title):
+    d = csv(P4X + "volume_dev.csv").set_index("method").mean_abs_log_12m
+    rows_ = [("Registered macro model", "V2a", NAVY), ("  without its macro terms", "S0", LIGHT), ("  without macro, with growth", "S1", ORANGE),
+             ("  with macro and growth", "V3a", BLUE), ("Exponential smoothing", "E1", GREY), ("Smoothing and growth model, mean", "C1", GREY)]
+    hbars(ax, [r[0] for r in rows_], [d[r[1]] for r in rows_], [r[2] for r in rows_], lambda v: f"{v:.3f}")
+    ax.set_xlabel("12-month US new-loan $: mean absolute log error, 57 origins", labelpad=6)
+    panel(ax, letter, title)
+
+
+def p_book_follow(ax, letter, title):
+    b = csv(P4X + "r2_book_check.csv"); org = sorted(b.origin.unique())
+    v = lambda pay, src: b[(b.payoff == pay) & (b.volume == src)].set_index("origin").reindex(org).bal24_ratio.to_numpy()
+    band = (0.90, 1.10)
+    items = series_dots(ax, org, [("Registered volume model", v("B", "V2a"), NAVY, 40), ("Mean of smoothing and growth model", v("B", "C1"), ORANGE, 40)], band)
+    band_axis(ax, 0.70, 1.2, band, [0.8, 0.9, 1.0, 1.1])
+    origin_axis(ax, org, "Forecast origin (June)", every=2)
+    ax.set_ylabel("Balance 24 months ahead: forecast ÷ recorded")
+    legend(ax, items, loc="lower left", fontsize=7, title="inside the shaded ±10% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_exit_follow(ax, letter, title):
+    r = csv(P4X + "r2_runoff_check.csv"); org = sorted(r.origin.unique())
+    g = lambda cm, pay: r[(r.chargeoff == cm) & (r.payoff == pay)].set_index("origin").reindex(org).exit_ratio.to_numpy()
+    band = (0.85, 1.15)
+    items = series_dots(ax, org, [("Registered payoff model", g("M1", "B"), NAVY, 40), ("With property prices and recent pace", g("M1", "CRAh"), ORANGE, 40),
+                                  ("Run rate", g("none", "R0 run rate"), GREY, 30)], band)
+    band_axis(ax, 0.6, 2.6, band, [0.75, 1, 1.5, 2], log=True)
+    origin_axis(ax, org, "Forecast origin (June)", every=2)
+    ax.set_ylabel("24-month exit $: forecast ÷ recorded")
+    legend(ax, items, loc="upper right", fontsize=7, title="inside the shaded ±15% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def figure10():
+    fig, ax = plt.subplots(1, 3, figsize=(10.8, 3.5), dpi=300, layout="constrained", gridspec_kw=dict(width_ratios=[1.1, 0.95, 1.0]))
+    p_book_reg(ax[0], "A", "Balance 24 months ahead")
+    p_vol_reg(ax[1], "B", "New-loan volume error")
+    p_exit_reg(ax[2], "C", "Dollars leaving the book")
+    save(fig, "figures/figure10.png")
+
+
+def figure11():
+    fig, ax = plt.subplots(1, 3, figsize=(10.8, 3.5), dpi=300, layout="constrained", gridspec_kw=dict(width_ratios=[0.95, 1.05, 1.05]))
+    p_vol_follow(ax[0], "A", "Volume: growth was missing")
+    p_book_follow(ax[1], "B", "Balance, with growth in volume")
+    p_exit_follow(ax[2], "C", "Exit dollars remain open")
+    save(fig, "figures/figure11.png")
+
+
+def p_book_all(ax, letter, title):
+    b = csv(P4X + "r3_book.csv"); org = sorted(b.origin.unique())
+    v = lambda m: b[b.method == m].set_index("origin").reindex(org).bal24_ratio.to_numpy()
+    band = (0.90, 1.10)
+    items = series_dots(ax, org, [("Registered: macro volume model", v("hazards + V2a"), NAVY, 26),
+                                  ("Volume that follows recent lending", v("hazards + C1"), ORANGE, 26),
+                                  ("No model: the balance's own trend", v("trend: book balance plus its 24-month change"), GREY, 22)], band)
+    band_axis(ax, 0.70, 1.2, band, [0.8, 0.9, 1.0, 1.1])
+    origin_axis(ax, org, "Forecast origin (June and December)", every=4)
+    ax.set_ylabel("Balance 24 months ahead: forecast ÷ recorded")
+    legend(ax, items, loc="lower right", fontsize=7, title="inside the shaded ±10% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_count_size(ax, letter, title):
+    y = csv(P4X + "r3_volume_by_year.csv").query("months == 12").set_index("year")
+    base = 2007
+    c = 100 * y["count"] / y.loc[base, "count"]; s = 100 * y.average_size / y.loc[base, "average_size"]
+    for a, b_ in ((2007.5, 2009.5), (2019.5, 2020.5)):
+        ax.axvspan(a, b_, color=PALE, alpha=0.8, lw=0, zorder=0)
+    ax.plot(y.index, s, color=ORANGE, lw=2.0, zorder=3); ax.plot(y.index, c, color=NAVY, lw=2.0, zorder=3)
+    ax.axhline(100, color=MUTED, lw=0.8, zorder=1)
+    ax.text(2008.5, 14, "downturns", ha="left", fontsize=7, color=MUTED)
+    ax.annotate("loan limit raised\n\\$2m to \\$5m", (2011, s[2011]), xytext=(2011.6, 135), fontsize=7, color=INK2, ha="left", va="center",
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    ax.annotate("fees waived,\n90% guarantee", (2021, s[2021]), xytext=(2011.3, 345), fontsize=7, color=INK2, ha="left", va="center",
+                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
+    ax.set_ylim(0, 400); ax.set_xlim(2001, 2025.4); ax.set_xticks([2005, 2010, 2015, 2020, 2025])
+    ax.set_ylabel(f"New loans per year, {base} = 100"); ax.set_xlabel("Year of first disbursement"); clean(ax)
+    legend(ax, [("Average loan size", ORANGE, "line"), ("Number of loans", NAVY, "line")], loc="upper left", fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_forward(ax, letter, title):
+    f = csv(P4X + "forward_balance.csv"); fz = load(P4X + "forward_frozen.json")
+    mo = sorted(f.month.unique()); x = np.arange(len(mo) + 1)
+    g = lambda m, start: np.r_[start, f[f.method == m].set_index("month").reindex(mo).balance.to_numpy()] / 1e9
+    model = g("hazards + C1", fz["balance_2026_09"])
+    trend = g("trend: book balance plus its 24-month change, pro rata", fz["book_balance_2026_09"])
+    flat = g("no change: book balance at 2026-09", fz["book_balance_2026_09"])
+    iv = csv(P4X + "r4_forward_interval.csv").query("method == 'hazards + C1'").set_index("month")[["p10", "p90"]].reindex(mo) / 1e9
+    ax.fill_between(x, np.r_[model[0], iv.p10.to_numpy()], np.r_[model[0], iv.p90.to_numpy()], color=PALE, alpha=0.8, lw=0, zorder=0)
+    ax.plot(x, flat, color=LIGHT, lw=1.6, ls=(0, (4, 3)), zorder=2); ax.plot(x, trend, color=GREY, lw=2.0, zorder=3)
+    ax.plot(x, model, color=ORANGE, lw=2.0, zorder=4)
+    for vals, col, dy in ((model, ORANGE, 0), (trend, GREY, 0)):
+        ax.text(x[-1] + 0.15, vals[-1] + dy, f"${vals[-1]:.0f}bn", fontsize=7.6, fontweight="bold", color=col, va="center", ha="left")
+    lab = ["2026-09"] + mo
+    ax.set_xticks(x[::3], [m_[:4] + "\n" + {"03": "Mar", "06": "Jun", "09": "Sep", "12": "Dec"}[m_[5:]] for m_ in lab][::3])
+    ax.set_xlim(-0.3, len(mo) + 1.6); ax.set_ylim(120, float(iv.p90.iloc[-1]) + 27); ax.set_ylabel("Estimated balance (\\$bn)"); ax.set_xlabel("Quarter-end"); clean(ax)
+    legend(ax, [("Hazards and volume that follows recent lending", ORANGE, "line"), ("The balance's own trend", GREY, "line"),
+                ("No change", LIGHT, "dash"), ("10% to 90% of the model's past errors", PALE, "bar")], loc="upper left", fontsize=7)
+    panel(ax, letter, title)
+
+
+def figure12():
+    fig, ax = plt.subplots(1, 3, figsize=(10.8, 3.5), dpi=300, layout="constrained", gridspec_kw=dict(width_ratios=[1.25, 0.95, 1.0]))
+    p_book_all(ax[0], "A", "Balance at all 29 origins")
+    p_count_size(ax[1], "B", "New lending: number and size")
+    p_forward(ax[2], "C", "Forecast frozen for scoring")
+    save(fig, "figures/figure12.png")
+
+
+def p_new_origin(ax, letter, title):
+    n = csv(P4X + "r4_new_origin.csv").query("quantity == 'balance'")
+    h = sorted(n.months_ahead.unique()); band = (0.90, 1.10)
+    g = lambda m: n[n.method == m].set_index("months_ahead").reindex(h).ratio.to_numpy()
+    band_axis(ax, 0.84, 1.12, band, [0.9, 0.95, 1.0, 1.05, 1.1])
+    for m, col, lab in (("hazards + V2a", NAVY, "Registered: macro volume model"), ("trend: book balance plus its 24-month change", GREY, "The balance's own trend"),
+                        ("hazards + C1", ORANGE, "Volume that follows recent lending")):
+        r = g(m)
+        ax.plot(h, r, color=col, lw=2.0, marker="o", ms=4.5, mec=BG, mew=0.8, zorder=4 if col == ORANGE else 3)
+        ax.text(h[-1] + 0.6, r[-1], f"{r[-1]:.2f}", fontsize=7.6, fontweight="bold", color=col, va="center", ha="left")
+    ax.set_xticks(h[1::2]); ax.set_xlim(1.5, 27.5); ax.set_xlabel("Months after 2024-06"); ax.set_ylabel("Balance: forecast ÷ recorded"); clean(ax)
+    legend(ax, [("Volume that follows recent lending", ORANGE, "line"), ("The balance's own trend", GREY, "line"),
+                ("Registered: macro volume model", NAVY, "line")], loc="lower left", fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_downturn(ax, letter, title):
+    e = csv(P4X + "r4_early_origins.csv").query("horizon == 24")
+    d = e[(e.measure == "dollars") & (e.method == "C1")].set_index("origin").ratio
+    c = e[(e.measure == "count") & (e.method == "E1")].set_index("origin").ratio
+    org = sorted(d.index); first = [o for o in org if o < "2012"]; x = np.array([i if o in first else i + 1 for i, o in enumerate(org)], float)
+    band_axis(ax, 0.42, 1.9, (0.75, 1.25), [0.5, 0.75, 1.0, 1.25, 1.5], log=True)
+    for s, col in ((c, NAVY), (d, ORANGE)):
+        for blk in (slice(0, len(first)), slice(len(first), None)):
+            ax.plot(x[blk], s.reindex(org).to_numpy()[blk], color=col, lw=1.8, marker="o", ms=4.2, mec=BG, mew=0.8, zorder=4 if col == ORANGE else 3)
+    tick = [(xx, o[:4]) for xx, o in zip(x, org) if o.endswith("-12")]
+    ax.set_xticks([a for a, _ in tick], [b for _, b in tick]); ax.set_xlim(-0.7, x[-1] + 0.7)
+    ax.set_xlabel("Forecast origin (quarter-ends; ticks at December)"); ax.set_ylabel("New lending over 24 months: forecast ÷ recorded"); clean(ax)
+    legend(ax, [("Dollars", ORANGE, "line"), ("Number of loans", NAVY, "line")], loc="lower left", fontsize=7)
+    panel(ax, letter, title)
+
+
+def p_loss_dollars(ax, letter, title):
+    d = csv(P4X + "r4_loss_dollars.csv"); org = list(d.origin)
+    items = series_dots(ax, org, [("Registered hazard", (d.M1 / d.recorded).to_numpy(), NAVY, 24),
+                                  ("With approval-era effects", (d.M1v / d.recorded).to_numpy(), BLUE, 24)], (0.75, 1.25))
+    band_axis(ax, 0.25, 22, (0.75, 1.25), [0.25, 0.5, 1, 2, 4, 8], log=True)
+    origin_axis(ax, org, "Forecast origin (June and December)", every=4)
+    ax.set_ylabel("24-month charge-off dollars: forecast ÷ recorded")
+    legend(ax, items, loc="upper left", fontsize=7, title="inside the shaded ±25% band", title_fontsize=7)
+    panel(ax, letter, title)
+
+
+def figure13():
+    fig, ax = plt.subplots(1, 3, figsize=(10.8, 3.5), dpi=300, layout="constrained", gridspec_kw=dict(width_ratios=[0.95, 1.05, 1.15]))
+    p_new_origin(ax[0], "A", "An origin scored afterwards: 2024-06")
+    p_downturn(ax[1], "B", "New lending around two downturns")
+    p_loss_dollars(ax[2], "C", "Loss dollars: which hazard")
+    save(fig, "figures/figure13.png")
+
+
 if __name__ == "__main__":
     style()
-    for f in (figure0, figure1, figure2, figure3, figure4, figure5, figure6, figure7, figure8, figure9):
+    for f in (figure0, figure1, figure2, figure3, figure4, figure5, figure6, figure7, figure8, figure9, figure10, figure11, figure12, figure13):
         f()
     if THEME == "light":                          # then the GitHub dark-mode variants
         import os, subprocess

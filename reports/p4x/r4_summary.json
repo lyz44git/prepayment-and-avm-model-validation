@@ -1,0 +1,132 @@
+{
+ "S1_against_C1": {
+  "S1_closer_at": 12,
+  "dm_p": 0.932
+ },
+ "S1_against_trend": {
+  "S1_closer_at": 12,
+  "dm_p": 0.484
+ },
+ "outside_band": {
+  "hazards + S1": [
+   "2009-12",
+   "2010-06"
+  ],
+  "hazards + C1": [
+   "2009-12",
+   "2010-06",
+   "2020-06",
+   "2020-12"
+  ],
+  "trend: book balance plus its 24-month change": [
+   "2009-12",
+   "2010-06",
+   "2010-12",
+   "2020-06"
+  ]
+ },
+ "interval_check": {
+  "hazards + C1": {
+   "origins": 16,
+   "inside": 8,
+   "above": 2,
+   "below": 6
+  },
+  "trend: book balance plus its 24-month change": {
+   "origins": 16,
+   "inside": 11,
+   "above": 0,
+   "below": 5
+  }
+ },
+ "new_origin": {
+  "balance_ratio_24": {
+   "hazards + V2a": 0.8917,
+   "hazards + E1": 0.9236,
+   "hazards + S1": 0.9677,
+   "hazards + C1": 0.9444,
+   "hazards + recorded volume": 0.9743,
+   "trend: book balance plus its 24-month change": 0.9176,
+   "no change: book balance at T": 0.8681
+  },
+  "recorded_balance_bn": 128.31,
+  "first_flag": {
+   "balance | hazards + C1": null,
+   "balance | hazards + E1": null,
+   "balance | hazards + S1": null,
+   "balance | hazards + V2a": 8.0,
+   "balance | trend: book balance plus its 24-month change": null,
+   "new-loan dollars | C1": null,
+   "new-loan dollars | E1": null,
+   "new-loan dollars | K2": null,
+   "new-loan dollars | S1": null,
+   "new-loan dollars | V2a": null,
+   "new-loan count | E1": null,
+   "new-loan average size | K2": null
+  },
+  "inside_back_test_p10_p90_C1": true
+ },
+ "loss_dollars_24m": {
+  "origins_all": 29,
+  "origins_with_a_previous_window": 25,
+  "all 29": {
+   "M1": {
+    "mean_abs_log": 0.722,
+    "mean_ratio": 2.226,
+    "median_ratio": 1.786,
+    "within_0.75_1.25": 6,
+    "recorded_over_forecast_p10_p50_p90": [
+     0.166,
+     0.56,
+     1.553
+    ]
+   },
+   "M1v": {
+    "mean_abs_log": 0.413,
+    "mean_ratio": 1.024,
+    "median_ratio": 0.996,
+    "within_0.75_1.25": 14,
+    "recorded_over_forecast_p10_p50_p90": [
+     0.579,
+     1.004,
+     2.38
+    ]
+   }
+  },
+  "origins with a previous window": {
+   "M1": {
+    "mean_abs_log": 0.808,
+    "mean_ratio": 2.402,
+    "median_ratio": 1.961,
+    "within_0.75_1.25": 3,
+    "recorded_over_forecast_p10_p50_p90": [
+     0.162,
+     0.51,
+     1.669
+    ]
+   },
+   "M1v": {
+    "mean_abs_log": 0.458,
+    "mean_ratio": 1.03,
+    "median_ratio": 1.044,
+    "within_0.75_1.25": 10,
+    "recorded_over_forecast_p10_p50_p90": [
+     0.553,
+     0.958,
+     2.607
+    ]
+   },
+   "carried forward": {
+    "mean_abs_log": 0.46,
+    "mean_ratio": 1.202,
+    "median_ratio": 1.031,
+    "within_0.75_1.25": 6,
+    "recorded_over_forecast_p10_p50_p90": [
+     0.449,
+     0.97,
+     1.945
+    ]
+   }
+  }
+ }
+}

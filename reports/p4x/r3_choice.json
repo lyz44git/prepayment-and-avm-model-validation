@@ -1,0 +1,43 @@
+{
+ "rule": "docs/loan_book_followup_round3.md, Part A",
+ "lowest_12m_error_among_K": "K2",
+ "mean_abs_log_12m": {
+  "V2a": 0.15773,
+  "E1": 0.11511,
+  "S1": 0.12557,
+  "C1": 0.11299,
+  "K0": 0.12014,
+  "K1": 0.1234,
+  "K2": 0.11662
+ },
+ "mean_abs_log_24m": {
+  "registered Decembers": {
+   "C1": 0.13494,
+   "K2": 0.12854
+  },
+  "even-year Decembers": {
+   "C1": 0.14775,
+   "K2": 0.12819
+  },
+  "June origins": {
+   "C1": 0.12587,
+   "K2": 0.13825
+  }
+ },
+ "replaces_C1": false,
+ "volume_method": "C1",
+ "count_and_size_parts": {
+  "12m": {
+   "count_mean_ratio": 0.9936,
+   "size_mean_ratio": 0.9969,
+   "count_mean_abs_log": 0.0962,
+   "size_mean_abs_log": 0.0835
+  },
+  "24m": {
+   "count_mean_ratio": 0.9739,
+   "size_mean_ratio": 1.0065,
+   "count_mean_abs_log": 0.1247,
+   "size_mean_abs_log": 0.109
+  }
+ }
+}

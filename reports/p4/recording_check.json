@@ -1,0 +1,21 @@
+{
+ "rule_plan": "month before the first run of two consecutive months from 2024-01 with recorded / expected < 0.97",
+ "last_complete_month_plan_rule": "2023-12",
+ "plan_rule_noise_2022_2023": {
+  "months_below_0.97": 9,
+  "of": 24,
+  "sd_monthly_ratio": 0.08794160327323076
+ },
+ "rule_d1": "same, on the 3-month ratio, threshold mean - 2 sd over 2022-03..2023-12; a final month below counts",
+ "threshold_d1": 0.9294122037488579,
+ "last_complete_month": "2026-08",
+ "last_complete_m": 319,
+ "lag_reference": "loans approved 2015-01..2019-12",
+ "share_disbursed_in_reference": 0.9998532520965926,
+ "lag_quantiles_months": {
+  "0.5": 1.0,
+  "0.9": 3.0,
+  "0.95": 5.0,
+  "0.99": 12.0
+ }
+}

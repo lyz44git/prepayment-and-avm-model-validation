@@ -1,0 +1,164 @@
+{
+ "origins": 29,
+ "loans_of_month_T_as_share_of_book_balance": {
+  "mean": 0.0237,
+  "min": 0.015,
+  "max": 0.0355
+ },
+ "united_states": {
+  "hazards + C1": {
+   "within_0.90_1.10": 25,
+   "mean_abs_log": 0.0679,
+   "mean_ratio": 0.9519,
+   "min_ratio": 0.7525,
+   "max_ratio": 1.0816
+  },
+  "hazards + S1": {
+   "within_0.90_1.10": 27,
+   "mean_abs_log": 0.0686,
+   "mean_ratio": 0.9482,
+   "min_ratio": 0.7503,
+   "max_ratio": 1.0792
+  },
+  "trend: book balance plus its 24-month change": {
+   "within_0.90_1.10": 25,
+   "mean_abs_log": 0.0627,
+   "mean_ratio": 0.9638,
+   "min_ratio": 0.8233,
+   "max_ratio": 1.0844
+  },
+  "trend, target definition": {
+   "within_0.90_1.10": 25,
+   "mean_abs_log": 0.0557,
+   "mean_ratio": 0.9865,
+   "min_ratio": 0.8438,
+   "max_ratio": 1.1069
+  },
+  "no change: book balance at T": {
+   "within_0.90_1.10": 7,
+   "mean_abs_log": 0.1588,
+   "mean_ratio": 0.8544,
+   "min_ratio": 0.7837,
+   "max_ratio": 0.9468
+  },
+  "no change, target definition": {
+   "within_0.90_1.10": 8,
+   "mean_abs_log": 0.1354,
+   "mean_ratio": 0.8746,
+   "min_ratio": 0.8024,
+   "max_ratio": 0.9691
+  }
+ },
+ "outside_band": {
+  "trend: book balance plus its 24-month change": [
+   "2009-12",
+   "2010-06",
+   "2010-12",
+   "2020-06"
+  ],
+  "trend, target definition": [
+   "2009-12",
+   "2010-06",
+   "2018-06",
+   "2021-12"
+  ]
+ },
+ "comparisons": {
+  "hazards + C1 against trend: book balance plus its 24-month change": {
+   "model_closer_at": 17,
+   "benchmark_closer_at": 12,
+   "dm_p_abs_log_h4": 0.5
+  },
+  "hazards + C1 against trend, target definition": {
+   "model_closer_at": 9,
+   "benchmark_closer_at": 20,
+   "dm_p_abs_log_h4": 0.174
+  },
+  "hazards + S1 against trend: book balance plus its 24-month change": {
+   "model_closer_at": 12,
+   "benchmark_closer_at": 17,
+   "dm_p_abs_log_h4": 0.484
+  },
+  "hazards + S1 against trend, target definition": {
+   "model_closer_at": 9,
+   "benchmark_closer_at": 20,
+   "dm_p_abs_log_h4": 0.301
+  }
+ },
+ "by_group": {
+  "express": {
+   "hazards + C1": {
+    "within_0.90_1.10": 21,
+    "mean_abs_log": 0.0707,
+    "mean_ratio": 0.9797
+   },
+   "hazards + S1": {
+    "within_0.90_1.10": 21,
+    "mean_abs_log": 0.0735,
+    "mean_ratio": 1.0174
+   },
+   "trend: book balance plus its 24-month change": {
+    "within_0.90_1.10": 17,
+    "mean_abs_log": 0.0869,
+    "mean_ratio": 0.9783
+   },
+   "trend, target definition": {
+    "within_0.90_1.10": 17,
+    "mean_abs_log": 0.0855,
+    "mean_ratio": 1.001
+   }
+  },
+  "preferred": {
+   "hazards + C1": {
+    "within_0.90_1.10": 25,
+    "mean_abs_log": 0.0773,
+    "mean_ratio": 0.9412
+   },
+   "hazards + S1": {
+    "within_0.90_1.10": 25,
+    "mean_abs_log": 0.0779,
+    "mean_ratio": 0.9364
+   },
+   "trend: book balance plus its 24-month change": {
+    "within_0.90_1.10": 22,
+    "mean_abs_log": 0.0714,
+    "mean_ratio": 0.9524
+   },
+   "trend, target definition": {
+    "within_0.90_1.10": 25,
+    "mean_abs_log": 0.061,
+    "mean_ratio": 0.9757
+   }
+  },
+  "standard_other": {
+   "hazards + C1": {
+    "within_0.90_1.10": 24,
+    "mean_abs_log": 0.0634,
+    "mean_ratio": 0.9817
+   },
+   "hazards + S1": {
+    "within_0.90_1.10": 23,
+    "mean_abs_log": 0.0759,
+    "mean_ratio": 0.9788
+   },
+   "trend: book balance plus its 24-month change": {
+    "within_0.90_1.10": 21,
+    "mean_abs_log": 0.0807,
+    "mean_ratio": 0.9966
+   },
+   "trend, target definition": {
+    "within_0.90_1.10": 19,
+    "mean_abs_log": 0.0846,
+    "mean_ratio": 1.0163
+   }
+  }
+ },
+ "origin_2024_06": {
+  "hazards + C1": 0.9444,
+  "hazards + S1": 0.9677,
+  "trend: book balance plus its 24-month change": 0.9176,
+  "trend, target definition": 0.9315,
+  "no change: book balance at T": 0.8681,
+  "no change, target definition": 0.8844
+ }
+}

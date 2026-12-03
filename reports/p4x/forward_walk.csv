@@ -1,0 +1,15 @@
+method,item,amount
+hazards + C1,balance 2026-09,128403470932.83444
+hazards + C1,"new lending, 2026-09 (part not yet recorded) to 2028-12",63476386855.497444
+hazards + C1,payoffs,-29261823506.786907
+hazards + C1,"charge-offs, at balance",-3172574163.081512
+hazards + C1,scheduled repayment,-20319662883.861816
+hazards + C1,balance 2028-12,139125797234.60165
+hazards + C1,memo: charge-off dollars after severity,3041370968.6547036
+hazards + E1,balance 2026-09,128403470932.83444
+hazards + E1,"new lending, 2026-09 (part not yet recorded) to 2028-12",57453361971.59596
+hazards + E1,payoffs,-29120495942.336693
+hazards + E1,"charge-offs, at balance",-3164079588.7550883
+hazards + E1,scheduled repayment,-20092856196.87294
+hazards + E1,balance 2028-12,133479401176.46568
+hazards + E1,memo: charge-off dollars after severity,3033239273.1978216

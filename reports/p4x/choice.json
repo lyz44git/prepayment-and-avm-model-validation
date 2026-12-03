@@ -1,0 +1,45 @@
+{
+ "recorded_before_check_run": "2026-12-02",
+ "rule": "docs/loan_book_followup_round1.md, Choice and check",
+ "payoff": {
+  "chosen": "RC",
+  "mean_abs_log_exit_24m_dev": {
+   "B": 0.28845,
+   "NM": 0.27947,
+   "IA": 0.27408,
+   "AW": 0.28403,
+   "RC": 0.22811,
+   "RCg": 0.22816,
+   "AWRC": 0.24778,
+   "R0 run rate": 0.2299
+  }
+ },
+ "volume": {
+  "chosen": "C1",
+  "mean_abs_log_12m_57_origins": {
+   "N1": 0.1421,
+   "N2": 0.1523,
+   "E1": 0.1151,
+   "V2b": 0.1576,
+   "S0": 0.1675,
+   "S1": 0.1256,
+   "V3b": 0.1444,
+   "A1": 0.1219,
+   "C1": 0.113,
+   "C2": 0.1218
+  },
+  "not_eligible": {
+   "V2a": 0.1577,
+   "V3a": 0.1212
+  }
+ },
+ "chargeoff_young": {
+  "chosen": "M1v",
+  "mean_abs_log_counts_24m_new_loans_dev": {
+   "M1": 1.4737,
+   "M1a": 0.858,
+   "M1v": 0.7277,
+   "M1va": 0.8646
+  }
+ }
+}

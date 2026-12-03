@@ -56,6 +56,7 @@ for c in CAUSES:
     res = glm.fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(tr.fips5.to_numpy()[keep])[0]}, maxiter=100)
     params = res.params.copy(); params["const"] += np.log(q)      # prior correction (King & Zeng 2001)
     coefs[c] = pd.DataFrame({"coef": params, "se_cluster": res.bse, "z": res.tvalues, "p": res.pvalues})
+    coefs[c].loc["const", ["z", "p"]] = np.nan                   # z and p of the uncorrected intercept do not apply to the corrected one
     eta = sm.add_constant(X_all, has_constant="add").to_numpy(np.float64) @ params.to_numpy()
     preds[f"m1_{c}"] = 1 / (1 + np.exp(-eta))
     res = type("R", (), {"params": params})()

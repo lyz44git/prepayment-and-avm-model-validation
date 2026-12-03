@@ -1,0 +1,13 @@
+quantity,method,origins,outside_at_24,flagged,flagged_by_12_months,outside_and_flagged_before_24,outside_and_flagged_by_12,flagged_but_inside_at_24,median_first_flag_months
+balance,hazards + C1,29.0,4.0,4.0,1.0,4.0,1.0,0.0,15.0
+balance,hazards + E1,29.0,7.0,7.0,1.0,4.0,1.0,0.0,18.0
+balance,hazards + S1,29.0,2.0,4.0,1.0,2.0,0.0,2.0,16.5
+balance,hazards + V2a,29.0,10.0,7.0,0.0,3.0,0.0,1.0,21.0
+balance,trend: book balance plus its 24-month change,29.0,4.0,4.0,1.0,4.0,1.0,0.0,16.5
+new-loan average size,K2,29.0,3.0,4.0,1.0,2.0,0.0,1.0,19.5
+new-loan count,E1,29.0,3.0,3.0,2.0,2.0,2.0,0.0,12.0
+new-loan dollars,C1,29.0,2.0,2.0,2.0,2.0,2.0,0.0,9.0
+new-loan dollars,E1,29.0,2.0,2.0,2.0,2.0,2.0,0.0,6.0
+new-loan dollars,K2,29.0,3.0,3.0,2.0,2.0,2.0,0.0,6.0
+new-loan dollars,S1,29.0,0.0,3.0,2.0,0.0,0.0,3.0,6.0
+new-loan dollars,V2a,29.0,7.0,4.0,0.0,4.0,0.0,0.0,18.0

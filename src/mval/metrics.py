@@ -2,7 +2,7 @@
 
 All functions take plain array-likes and return floats or tidy DataFrames. AUC is computed from
 the Mann–Whitney rank statistic (ties get average ranks), confidence intervals are percentile
-bootstraps over households, and the paired bootstrap for ``ΔAUC`` resamples the *same* rows for
+bootstraps over rows, and the paired bootstrap for ``ΔAUC`` resamples the *same* rows for
 both scores so the difference is not swamped by sampling noise common to both models.
 
 Tied scores (coarse vendor scores, median imputation) are handled explicitly: KS compares the
