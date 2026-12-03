@@ -1,4 +1,4 @@
-# Ranked right, booked wrong: validating a loan-loss forecast, input by input
+# Many loans, few periods: forecasting loan losses, volumes and balances, and testing each forecast on later data
 
 [![tests](https://github.com/lyz44git/prepayment-and-avm-model-validation/actions/workflows/tests.yml/badge.svg)](https://github.com/lyz44git/prepayment-and-avm-model-validation/actions/workflows/tests.yml)
 
