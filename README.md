@@ -658,9 +658,7 @@ studies are logged in the findings and fixed.
 
 ## 9. From question to monitoring
 
-Each study follows the same path, and the reports are laid out along it. Their structure is that of the 2011
-supervisory guidance on model risk management (SR 11-7), since replaced by SR 26-2 / OCC Bulletin 2026-13 (April
-2026).
+Each study follows the same path, and the reports are laid out along it.
 
 | Step | What was done | Where |
 |---|---|---|
